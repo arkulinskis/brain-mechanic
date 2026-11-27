@@ -102,6 +102,16 @@ worksheets, Download my logbook (JSON) and Delete everything. A new logbook show
 4. **Run** it and sign up with **your admin email** (App Secret `admin_emails`) straight away (that account becomes the admin).
 5. **Publish** (Publish → public URL, or your own domain).
 
+## Support this app (optional, $5 / $15 / $34 once)
+
+Supporter payments only: nothing in Brain Mechanic is locked, and nobody is asked to pay. A quiet "Support this app" link on the Profile page (signed-in people only, away from the crisis lines) opens a small choice
+($5 / $15 / $34, products in `server_code/items_config.py`, kind "support") that goes to Stripe Checkout. Supporters see
+a small thank-you line on their Profile. It is **off until the App Secret `stripe_secret_key` is set**: until then
+the link stays hidden and the app looks exactly as before. Admin > Overview > **Item sales** lists the payments
+(refund, cancel, grant). Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`. Shared kit files (same in every app,
+change them in APP_MAKER/template-forms): `server_code/Items.py`, `client_code/items.py`, `client_code/Dialogs/ItemOffer`,
+`client_code/Dialogs/ItemSales`, `tools/testing/test_items.py`, `tools/ui/items.js`; this app's own: `client_code/support.py`.
+
 <!-- libraries:start -->
 ## Libraries and outside services
 

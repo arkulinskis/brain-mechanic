@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state
+from ... import auth, router, state, support
 
 
 class Profile(ProfileTemplate):
@@ -20,6 +20,8 @@ class Profile(ProfileTemplate):
         self.email_line.text = (me.get("email") or "") + (" · member since " + joined if joined else "")
         self.name_box.text = me.get("name") or ""
         self.admin_link.visible = bool(me.get("is_admin"))
+        self.support_link.visible = support.on()   # hidden while the Stripe key is missing (app unchanged)
+        self.supporter_line.visible = support.is_supporter()
 
     def _show_theme(self):
         t = state.theme()
@@ -53,6 +55,9 @@ class Profile(ProfileTemplate):
 
     def feedback_click(self, event):
         state.feedback()
+
+    def support_click(self, event):
+        support.choose()
 
     def sign_out_click(self, event):
         auth.sign_out()

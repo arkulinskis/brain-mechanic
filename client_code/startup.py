@@ -15,4 +15,6 @@ state.set_me(anvil.server.call("get_me"))
 if state.me():
     legal.refresh_soon()
 bm.install_host()
+from . import items  # payments: free until the App Secret stripe_secret_key is set
+items.handle_return()
 router.start()

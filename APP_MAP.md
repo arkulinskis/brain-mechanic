@@ -55,6 +55,7 @@ around them with an offset instead of whole files.
 - Admins only ever get counts (admin_overview, admin_usage): never logbook contents. The Privacy page promises it.
 - app.css = template core + the old _bm/page CSS (status classes aliased to Label roles, list containers aliased to
   `.anvil-role-X > div`) + the Forms layer at the end of the Brain Mechanic block. The conversion script lives outside the repo.
+- **Supporter payments** (kit `item`, off until App Secret `stripe_secret_key`): `client_code/support.py` (`support.on()` shows the link, `support.choose()` the $5 / $15 / $34 choice, `support.is_supporter()` the thank-you line); products in `server_code/items_config.py`; shared kit `Items.py` / `items.py` / Dialogs ItemOffer + ItemSales. Never gate anything with it. A new product = one PRODUCTS entry with `"kind": "support"`.
 <!-- /NOTES -->
 
 ## Pages (`client_code/router.py`)
