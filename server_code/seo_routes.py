@@ -67,7 +67,7 @@ SEO = {
   ]
  ],
  "free": True,
- "site": "https://brain-mechanic.anvil.app",
+ "site": "https://brainmechanic.arkvital.com",
  "guides": [
   {
    "path": "/therapy-waitlist",
@@ -76,7 +76,7 @@ SEO = {
    "h1": "On a waiting list for therapy? A four-week route for the wait",
    "intro": [
     "Waiting weeks or months for therapy or an assessment is common, and it can feel like standing still. A little structure helps: one small job a week, so that by the first appointment you know where you stand and what you want to ask.",
-    "This is the route Brain Mechanic's free Waiting room follows (open it at brain-mechanic.anvil.app/#waiting). Nobody at Brain Mechanic is a doctor: it is self-help and reflection, not treatment, and it never replaces care. If things get worse while you wait, contact the service, your doctor or a crisis line. Don't wait for the appointment."
+    "This is the route Brain Mechanic's free Waiting room follows (open it at brainmechanic.arkvital.com/#waiting). Nobody at Brain Mechanic is a doctor: it is self-help and reflection, not treatment, and it never replaces care. If things get worse while you wait, contact the service, your doctor or a crisis line. Don't wait for the appointment."
    ],
    "sections": [
     {

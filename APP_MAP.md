@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** A repair manual for the mind: look up ADHD, anxiety, narcissism and upbringing patterns, run free self-checks and find tools. Not medical advice.
-**Live:** https://brain-mechanic.anvil.app · **Repo:** github.com/arkulinskis/brain-mechanic · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://brainmechanic.arkvital.com · **Repo:** github.com/arkulinskis/brain-mechanic · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `brain-mechanic/.claude/skills/brainmechanic/SKILL.md`
 
 ## How to change it
