@@ -147,7 +147,7 @@ SEO = {
    ]
   }
  ],
- "updated": "2026-11-20",
+ "updated": "2026-12-18",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#7d2c27",
