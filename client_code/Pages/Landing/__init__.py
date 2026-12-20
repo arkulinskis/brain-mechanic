@@ -6,7 +6,9 @@ from ._anvil_designer import LandingTemplate
 from ... import bm, router, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
-YT_VIDEO = "5BWx9DjbcDs"
+YT_VIDEO = "u2A2M6fWvww"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "ZdTpL0uKcfU"
 TRY = ["can’t focus", "panic at night", "my mum", "narcissist", "can’t say no", "always tired"]
 FAQ = [
     ("Is this a diagnosis?", "No. Nobody here is a doctor. Brain Mechanic is for fun and self-reflection, and is in no way medical advice. Checks tell you which “warning lights” your answers switch on, so you can decide whether to see a professional. Only a qualified clinician who meets you can diagnose anything."),
@@ -56,6 +58,7 @@ class Landing(LandingTemplate):
         self.fine_panel.items = [{"icon": f[0], "title": f[1], "text": f[2]} for f in FINE]
         self.faq_panel.items = [{"q": q, "a": a} for q, a in FAQ]
         self.dom_nodes["yt_cover"].addEventListener("click", anvil.js.report_exceptions(self._play))
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", anvil.js.report_exceptions(self._play_howto))
 
     def _play(self, event):
         """Swap the video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
@@ -64,6 +67,12 @@ class Landing(LandingTemplate):
             'title="Brain Mechanic video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
             'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
 
+    def _play_howto(self, event):
+        """Swap the how-to video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="Brain Mechanic how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
     @handle("ask_box", "pressed_enter")
     def ask_box_pressed_enter(self, **event_args):
         self.ask_button_click()
