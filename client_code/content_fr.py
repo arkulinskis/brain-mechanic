@@ -113,7 +113,7 @@ PAGES = {
         "sources": []},
     "help": {
         "title": "Trouver de l’aide",
-        "lead": "Il n’y a pas de « pas assez grave » pour appeler.",
+        "lead": "Une seule ligne suffit pour commencer.",
         "folds": [
             {"h": "Trouver un suivi gratuit au Québec", "ps": ["Composez le 811, option 2, pour parler à une personne qui intervient en santé psychosociale. C’est gratuit et confidentiel, jour et nuit.",
                 "Vous pouvez aussi demander à votre CLSC, à votre groupe de médecine de famille ou là où vous étudiez. Le programme québécois pour les troubles mentaux (PQPTM) va des autosoins à la psychothérapie."],
