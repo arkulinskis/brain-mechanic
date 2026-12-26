@@ -69,8 +69,6 @@
 .bmq-quiz .sc-q { border: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
 .bmq-quiz .sc-q legend { padding: 0; margin: 0 0 20px; } .bmq-quiz .anvil-role-sc-n { display: none; }
 .bmq-quiz .anvil-role-sc-qtext { font: 600 clamp(1.25rem, 3vw, 1.5rem)/1.4 var(--font-display); }
-.bmq-quiz :is(.anvil-role-sc-opts, .sc-opts) { display: grid !important; gap: 10px; } .bmq-quiz .anvil-role-sc-opts > * { width: 100%; }
-.bmq-quiz .anvil-role-sc-opt { width: 100%; }
 .bmq-quiz .anvil-role-sc-opt label { min-height: 52px; font-size: 1.05rem; }
 .bmq-hide { display: none !important; }
 .bmq-keep { margin: 22px 0 0; color: var(--c-muted); font-size: .95rem; } .bmq-keep .anvil-label { display: inline; }
@@ -103,7 +101,7 @@
 .anvil-role-bmq-redb > button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: #a3201a !important; color: #fff !important; font: 700 1.05rem/1 var(--font-body); margin: 6px 0; }
 .anvil-role-bmq-redb > button:hover { background: #8a1812 !important; }
 .anvil-role-bmq-link > button { min-height: 44px; padding: 0 2px; border: 0; background: none !important; color: var(--c-ink) !important; font: 400 1rem/1.4 var(--font-body); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; }
-.anvil-role-bmq-check label { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 2px; font-size: 1.03rem; line-height: 1.5; font-weight: 400; } .anvil-role-bmq-check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--c-brand); flex: none; }
+.anvil-role-bmq-check label { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 2px; font-size: 1.03rem; line-height: 1.5; font-weight: 400; } .anvil-role-bmq-check input[type="checkbox"] { width: 20px; position: static !important; height: 20px; margin: 2px 0 0; accent-color: var(--c-brand); flex: none; }
 .bmq-label { margin-top: 26px !important; } .bmq-label .anvil-label { display: inline; }
 .bmq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bmq-search input { min-height: 56px; font-size: 1.1rem !important; padding-left: 18px !important; }
@@ -132,13 +130,14 @@
 .bmq-page .anvil-role-bmq-h1 { padding: 0 0 12px; margin: 0; } .bmq-page .anvil-role-bmq-lead { padding: 0 0 22px; margin: 0; } .bmq-page .anvil-role-bmq-h2 { padding: 0 0 8px; }
 .anvil-role-bmq-redb { text-align: left !important; } .anvil-role-bmq-link { text-align: left !important; }
 .anvil-role-bmq-check { padding: 0 !important; } .anvil-role-bmq-check .checkbox { margin: 0; } .anvil-role-bmq-check .checkbox label { padding: 10px 2px; } .anvil-role-bmq-check .checkbox input[type="checkbox"] { position: static; margin: 2px 0 0; }
-.anvil-role-bmq-list .bm-li::before { top: .72em; }
+.anvil-role-bmq-list .bm-li::before { top: .92em; }
 .anvil-role-bmq-bigb > button { min-height: 52px; padding-inline: 24px; font-size: 1.05rem; }
 .bmq-under-a { min-height: 44px; display: inline-flex; align-items: center; }
 /* the check's frame */
 .bmq-quiz-head { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; } .bmq-quiz-head .anvil-role-bmq-qt { font: 600 1.1rem/1.3 var(--font-display); }
 .bmq-quiz .anvil-role-bmq-stem { font-size: 1.02rem; padding-bottom: 8px; }
-.bmq-quiz .anvil-role-sc-opts .flow-panel-gutter { display: grid; gap: 10px; } .bmq-quiz .anvil-role-sc-opt label { width: 100%; border-radius: 12px; padding: 12px 16px; }
+.bmq-quiz .anvil-role-sc-opts { display: block !important; width: 100%; } .bmq-quiz :is(.flow-panel-gutter, .anvil-flow-panel-gutter, .sc-opts) { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; margin: 0; }
+.bmq-quiz :is(.flow-panel-item, .anvil-flow-panel-item) { width: 100%; margin: 0; } .bmq-quiz .anvil-role-sc-opt { display: block !important; width: 100%; } .bmq-quiz .anvil-role-sc-opt label { display: flex; width: 100%; box-sizing: border-box; border-radius: 12px; padding: 12px 16px; min-height: 54px; color: var(--c-ink); }
 .bmq-quiz [tabindex="-1"]:focus { outline: none; } .bmq-quiz .sc-sub .row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 48px; gap: 12px; align-items: center; margin: 10px 0; }
 .bmq-quiz .bmq-next { margin: 22px 0 14px; }
 /* the appointment page */

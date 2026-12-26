@@ -39,7 +39,7 @@ class Waiting(WaitingTemplate):
                 if d is None:
                     continue
                 steps.append(d)
-            weeks.append({"open": not weeks, "badge": "Week %d" % w["n"] if w["n"] else "First", "title": w.get("title", ""), "why": w.get("why", ""), "steps": steps})
+            weeks.append({"open": not weeks, "badge": "", "title": w.get("title", ""), "why": w.get("why", ""), "steps": steps})
         self.weeks_panel.items = weeks
 
     def _step(self, w, i, st, groups):

@@ -208,6 +208,8 @@ class Scan(ScanTemplate):
         self.flag_abuse.visible = "abuse" in flags
         self.flag_doctor.visible = "doctor" in flags
         high = (r.get("level") or 0) >= 2
+        if flags and not r.get("level"):  # a low score never sits as a big "all quiet" above an answer that needs help
+            self.level.text = "Votre résultat" if self.fr else "Your result"
         self.write_link.classes["primary"] = high or bool(flags)
         d = r.get("detail") or {}
         self.dials.visible = bool(d.get("style"))
