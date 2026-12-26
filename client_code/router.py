@@ -22,7 +22,7 @@ PAGES = {
     "diagnose": (None, "Diagnose"),
     "scan": (None, "Check"),
     "factory": (None, "Factory settings"),
-    "adhd": (None, "ADHD Pit Lane"),
+    "adhd": (None, "ADHD"),
     "toolbox": (None, "Toolbox"),
     "help": (None, "Get care"),
     "affordable": (None, "Affordable care in Québec"),

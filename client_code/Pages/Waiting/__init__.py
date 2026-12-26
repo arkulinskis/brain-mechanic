@@ -17,9 +17,11 @@ class Waiting(WaitingTemplate):
         super().__init__(**properties)
         self.route = bm.wait_route()
         self.server_scans, self.plan, self.has_plan = [], {}, False
-        self.sources_panel.items = [{"href": u, "code": "", "text": t, "icon": "external"} for t, u in self.route.get("sources") or []]
+        self.sources_panel.items = [{"href": u, "title": t, "sub": ""} for t, u in self.route.get("sources") or []]
         me = bool(state.me())
-        self.plan_button.text = "Add route to my repair plan" if me else "Keep this route in a logbook"
+        self.plan_button.text = "Add these tools to my plan"
+        self.plan_button.visible = me
+        self.foot.show("waiting")
         self._draw()
         if me:
             self.load_timer.interval = 0.2
@@ -29,21 +31,16 @@ class Waiting(WaitingTemplate):
 
     def _draw(self):
         groups = bm.by_scan(bm.merge_results(bm.local_results(), self.server_scans))
-        weeks, auto, done = [], 0, 0
+        weeks = []
         for w in self.route.get("weeks") or []:
             steps = []
             for i, st in enumerate(w.get("steps") or []):
                 d = self._step(w, i, st, groups)
                 if d is None:
                     continue
-                if d["kind"] in ("scan", "recheck"):
-                    auto += 1
-                    done += 1 if d["done"] else 0
                 steps.append(d)
-            weeks.append({"badge": "WEEK %d" % w["n"] if w["n"] else "START", "title": w.get("title", ""), "why": w.get("why", ""), "steps": steps})
+            weeks.append({"open": not weeks, "badge": "Week %d" % w["n"] if w["n"] else "First", "title": w.get("title", ""), "why": w.get("why", ""), "steps": steps})
         self.weeks_panel.items = weeks
-        self.progress.text = "%d of %d checks done. Check steps tick themselves when you run them%s." % (
-            done, auto, "" if state.me() else " on this device")
 
     def _step(self, w, i, st, groups):
         kind, ident = st.get("kind"), st.get("id")
@@ -83,7 +80,7 @@ class Waiting(WaitingTemplate):
                 else:
                     d["status"] = "Take the baseline first"
         elif kind == "workorder":
-            d.update(title="Make a work order", href="#workorder", go="Build it")
+            d.update(title="Write a page for the appointment", href="#workorder", go="Build it")
         elif kind == "link":
             d.update(title="Questions to ask", href="#" + (ident or "help"), go="See them")
         elif kind == "tip":
@@ -108,9 +105,6 @@ class Waiting(WaitingTemplate):
 
     @handle("plan_button", "click")
     def plan_button_click(self, **event_args):
-        if not state.me():
-            bm.ask_account("Add the route’s tools to your repair plan and mark how each one works for you.")
-            return
         r = state.call("plan_add_many", "tool", self._tools())
         if r is None:
             return
@@ -121,5 +115,5 @@ class Waiting(WaitingTemplate):
             self.plan.setdefault(ident, "want")
         self._draw()
 
-    def brake_click(self, event):
+    def help_click(self, event):
         bm.crisis()

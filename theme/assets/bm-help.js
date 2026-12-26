@@ -133,8 +133,8 @@
     var t = T[lang], r = byId(here || region());
     var out = emergency(r, lang) + '<p>' + t.sub + '</p>' + r[3].map(function (id) { return line(id, lang); }).join('');
     out += '<div class="bmh-extra"></div>';
-    if (r[4].length) out += '<details><summary>' + t.abuse + '</summary>' + r[4].map(function (id) { return line(id, lang); }).join('') + '</details>';
-    out += '<details><summary>' + t.other + '</summary>' + R.filter(function (o) { return o !== r; }).map(function (o) {
+    if (r[4].length) out += '<details data-abuse><summary>' + t.abuse + '</summary>' + r[4].map(function (id) { return line(id, lang); }).join('') + '</details>';
+    out += '<details data-lands><summary>' + t.other + '</summary>' + R.filter(function (o) { return o !== r; }).map(function (o) {
       return '<details><summary>' + esc(pick(o[1], lang)) + '</summary>' + emergency(o, lang) + o[3].concat(o[4]).map(function (id) { return line(id, lang); }).join('') + '</details>';
     }).join('') + '</details>';
     return out;
@@ -161,7 +161,7 @@
       html(lang) + '<div class="bmh-foot"><a href="#toolbox/safety_plan" data-bmh="go">' + t.plan + '</a><a href="#toolbox/breath_sigh" data-bmh="go">' + t.breathe + '</a></div></div>';
     addExtra(dlg, lang);
   }
-  function open() {
+  function open(part) {
     if (!dlg) return;
     if (dlg.open) return;
     before = document.activeElement; override = '';
@@ -169,6 +169,7 @@
     draw();
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); dlg.style.cssText = 'position:fixed;inset:10px;z-index:2147483647'; }
     dlg.scrollTop = 0;
+    if (part === 'abuse') { var ab = dlg.querySelector('[data-abuse]') || dlg.querySelector('[data-lands]'); if (ab) ab.open = true; }
     var h = dlg.querySelector('h2'); if (h) h.focus();
   }
   function close() {

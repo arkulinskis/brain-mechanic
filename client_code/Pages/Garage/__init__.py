@@ -10,13 +10,11 @@ from ... import bm, state
 G = [("mood", "Mood", 10, False, ""), ("energy", "Energy", 10, False, ""), ("sleep", "Sleep", 12, False, "h"),
      ("stress", "Stress", 10, True, ""), ("focus", "Focus", 10, False, "")]
 KIND_TAG = {"condition": "conditions", "pattern": "patterns", "tool": "tools"}
-WIPE_KEYS = ["adhd.dump", "adhd.parked", "adhd.times", "adhd.menu", "adhd.door"]
 
 
 class Garage(GarageTemplate):
-    """#garage: the member's private logbook: instrument cluster (latest gauges) + check-engine lamps, today's
-    reading, the 30-day chart, service history (saved checks; import the ones kept in this browser), the repair
-    plan, saved worksheets, download / delete everything. A brand-new logbook shows sample readings."""
+    """#garage: the member's private logbook. Today's reading is the one thing on the page; how it has been, checks (with
+    results over time and the ones kept in this browser), the repair plan, worksheets and your data are folded."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -36,7 +34,7 @@ class Garage(GarageTemplate):
         state.set_control_attr(self.note_box, "aria-label", "One line about today")
         me = state.me() or {}
         hour = int(window.Date().getHours())
-        self.hello.text = "%s, %s. How’s the engine?" % ("Morning" if hour < 12 else "Afternoon" if hour < 18 else "Evening",
+        self.hello.text = "%s, %s" % ("Morning" if hour < 12 else "Afternoon" if hour < 18 else "Evening",
                                                         (me.get("name") or "there").split(" ")[0])
         state.heading(self.hello, 1)
         self._load()
@@ -50,30 +48,21 @@ class Garage(GarageTemplate):
         if d is None:
             return
         self.book = d
-        sample = bool(d.get("sample"))
-        b = d["sample"] if sample else d
+        sample = False  # a new logbook is simply empty
+        b = {k: ([] if d.get("sample") else d.get(k) or []) for k in ("gauges", "scans", "plan", "journal")}
         today_iso = bm.local_date()
         latest = b["gauges"][0] if b["gauges"] else None
         today = next((g for g in b["gauges"] if g.get("day") == today_iso), None)
-        self.sample_box.visible = sample
-        self.cluster_cap.text = "INSTRUMENT CLUSTER · " + (bm.fmt_date(latest["day"]).upper() if latest else "NO READINGS YET")
-        self.readings_cap.text = "%d READINGS" % len(b["gauges"])
+        self.readings_cap.text = "last on " + bm.fmt_date(latest["day"]) if latest else ""
+        self.readings_box.visible, self.no_readings.visible = bool(latest), not latest
+        self.scans_n.text, self.plan_n.text, self.journal_n.text = (str(len(b[k]) or "") for k in ("scans", "plan", "journal"))
         for key, label, mx, inv, unit in G:
             v = latest.get(key) if latest else None
             self.gauges[key].draw(value=0 if v is None else v, max=mx, label=label, shown="–" if v is None else v,
                                   unit="" if v is None else unit, invert=inv)
-        since = window.Date.now() - 60 * 864e5
-        recent = {}
-        for s in b["scans"]:
-            if window.Date.parse(s.get("taken") or "") > since and s["scan_id"] not in recent:
-                recent[s["scan_id"]] = s
         scans = bm.by_id("scans")
-        lit = [s for s in recent.values() if (s.get("level") or 0) >= 2]
-        self.lamps_panel.items = ([{"href": "#scan/" + s["scan_id"], "cls": "l%s" % s["level"],
-                                    "text": "%s: %s" % (scans.get(s["scan_id"], {}).get("n", s["scan_id"]), s.get("label", ""))} for s in lit]
-                                  or [{"href": "", "cls": "ok", "text": "All clear in the last 60 days"}])
         own = today if (today and not sample) else None
-        self.reading_title.text = "Today’s reading (update it)" if own else "Log today’s reading"
+        self.reading_title.text = "Saved for today. You can still change it." if own else "How is today? Move what you like, then save."
         for key, label, mx, inv, unit in G:
             v = own.get(key) if own and own.get(key) is not None else (7 if key == "sleep" else 5)
             state.control(self.sliders[key]).value = str(v)
@@ -130,7 +119,7 @@ class Garage(GarageTemplate):
                          "points": m["points"], "label": bm.spark_label(scans[sid]["n"], m), "_t": last["_t"]})
         rows.sort(key=lambda row: (0 if row["due"] else 1, -row["_t"]))
         self.mileage_panel.items = rows
-        self.no_mileage.visible = not rows
+        self.mileage_box.visible = bool(rows)
 
     # ---- today's reading
     @handle("save_button", "click")
@@ -184,8 +173,6 @@ class Garage(GarageTemplate):
             return
         r = state.call("clear_logbook")
         if r is not None:
-            bm.clear_local()
-            for k in WIPE_KEYS:
-                bm.forget(k)
+            window.BM.eraseHere()
             state.toast("%s entries deleted" % r.get("deleted", 0), "ok")
             self._load()

@@ -30,7 +30,7 @@
     { id: 'factory', code: 'FS', name: 'Factory Settings', part: 'What childhood installed', icon: 'factory' }
   ];
 
-  /* Warning lights: [id, label, system]. `crisis` lights open the emergency brake. */
+  /* Warning lights: [id, label, system]. `crisis` lights open Help now. */
   BM.LIGHTS = [
     ['f_distract', 'Easily distracted, even by my own thoughts', 'steer'],
     ['f_finish', 'Start lots of things, finish few', 'steer'],
@@ -1247,7 +1247,7 @@
     { pct: 25, level: 0, label: 'Light off', text: 'Your answers don’t show much of this pattern right now.' },
     { pct: 50, level: 1, label: 'Faint flicker', text: 'A few signs. Worth keeping an eye on; the toolbox below may help.' },
     { pct: 72, level: 2, label: 'Light on', text: 'A clear pattern. Read the manual entry, try the tools, and consider talking to a professional if it’s getting in your way.' },
-    { pct: 101, level: 3, label: 'Bright and steady', text: 'A strong pattern. That’s a good reason to book a proper assessment with a professional. Take your work order with you.' }
+    { pct: 101, level: 3, label: 'Bright and steady', text: 'A strong pattern. That’s a good reason to book a proper assessment with a professional. Take your appointment page with you.' }
   ];
 
   BM.SCANS = [
@@ -1435,7 +1435,7 @@
       ['JED Foundation: 8 ways to take care of yourself while you wait for care', 'https://jedfoundation.org/resource/8-ways-to-take-care-of-yourself-when-youre-waiting-for-mental-health-care/']
     ],
     weeks: [
-      { n: 0, title: 'Before anything else: know where the brake is',
+      { n: 0, title: 'Before anything else: know where help is',
         why: 'Things can change while you wait. The JED Foundation’s first two tips for the wait are exactly these: know what to do if you need help right away, and write a safety plan with coping strategies and people you can turn to. If you need help sooner, don’t wait for the appointment.',
         steps: [
           { kind: 'brake', line: 'Open “Help now” once now, so you know where the crisis lines are. It sits at the top of every page.' },
@@ -1468,7 +1468,7 @@
         steps: [
           { kind: 'recheck', id: 'phq9', line: 'Run the mood check again. The Mileage log shows the change.' },
           { kind: 'recheck', id: 'gad7', line: 'Run the anxiety check again.' },
-          { kind: 'workorder', line: 'Build a one-page work order with your scores and your own words.' },
+          { kind: 'workorder', line: 'Six short questions, in your own words.' },
           { kind: 'link', id: 'help', line: 'Pick the questions you want to ask, from the list on Find a pro.' },
           { kind: 'tip', line: 'Call the service: ask whether there’s a cancellation list, and tell them if things have got worse since you were referred.' }
         ] }
@@ -1486,7 +1486,7 @@
     { id: 'think', name: 'Rethink', line: 'Work with thoughts instead of obeying them.' },
     { id: 'move', name: 'Get the engine going', line: 'For low mood and stuck energy.' },
     { id: 'focus', name: 'Steering & focus', line: 'For starting, finishing and staying on track.' },
-    { id: 'adhd', name: 'ADHD pit crew', line: 'Built for brains that run on interest and urgency. More in the ADHD Pit Lane.' },
+    { id: 'adhd', name: 'ADHD pit crew', line: 'Built for brains that run on interest and urgency. More on the ADHD page.' },
     { id: 'habits', name: 'Habits & urges', line: 'For loops you want to break.' },
     { id: 'people', name: 'People & boundaries', line: 'For relationships, families and difficult people.' },
     { id: 'self', name: 'Self-repair', line: 'For the inner critic and old wounds.' },

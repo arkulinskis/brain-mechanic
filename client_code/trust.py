@@ -58,10 +58,16 @@ def pages():
     return [(k, title(k), "en") for k in keys] + [(k, title(k, "fr"), "fr") for k in content_fr.keys()]
 
 
-def sources(key):
+def sources(key, lang="en"):
+    if lang == "fr":
+        return (_data(key, "fr") or {}).get("sources") or []
     head, _, rest = key.partition("/")
     if head == "manual":
         return content.SOURCES.get(rest) or []
+    if head == "mixups":  # the same few institutes for both sides: say which page is about what
+        d = _data(key, "en") or {}
+        about = {s[1]: (bm.by_id("conditions").get(i) or {}).get("n", "") for i in d.get("ids") or [] for s in content.SOURCES.get(i) or []}
+        return [[n + (" on " + about[u] if about.get(u) else ""), u] for n, u in d.get("sources") or []]
     return (_data(key, "en") or {}).get("sources") or []
 
 

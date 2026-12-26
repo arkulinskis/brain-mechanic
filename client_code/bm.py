@@ -91,6 +91,11 @@ def score(scan_id, answers, gate):
     return json.loads(_engine().score(scan_id, json.dumps(answers), gate))
 
 
+def flags_now(scan_id, answers):
+    """Which answers given so far ask for help: crisis, abuse, doctor (the same rules the score uses)."""
+    return json.loads(_engine().flags(scan_id, json.dumps(answers)))
+
+
 def href(kind, ident):
     return "#%s/%s" % (KIND_PAGE[kind], ident)
 

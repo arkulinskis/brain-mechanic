@@ -188,6 +188,12 @@
     auditc: []
   };
 
+  /* Which answers ask for help. Also used while a check is still going. */
+  function flagsOf(id, ans) {
+    var flags = (FLAGS[id] || []).filter(function (f) { return (ans[f[0]] || 0) >= f[1]; }).map(function (f) { return f[2]; });
+    return flags.filter(function (f, i) { return flags.indexOf(f) === i; });
+  }
+
   function itemsOf(scan) {
     if (scan.kind === 'factory') return BM.PATTERNS.map(function (p) { return { q: p.q, opts: scan.opts, pid: p.id }; });
     return scan.items.map(function (it) { return typeof it === 'string' ? { q: it, opts: scan.opts } : it; });
@@ -234,8 +240,7 @@
       var b = scan.bands.filter(function (x) { return score <= x.max; })[0] || scan.bands[scan.bands.length - 1];
       r.level = b.level; r.label = b.label; r.text = b.text;
     }
-    var flags = (FLAGS[scan.id] || []).filter(function (f) { return (ans[f[0]] || 0) >= f[1]; }).map(function (f) { return f[2]; });
-    r.flags = flags.filter(function (f, i) { return flags.indexOf(f) === i; });
+    r.flags = flagsOf(scan.id, ans);
     return r;
   };
 
@@ -761,6 +766,7 @@
       var scan = BM.scanById[scanId];
       return JSON.stringify(scan ? itemsOf(scan).map(function (it, i) { return { q: it.q, opts: it.opts, shade: scan.shade ? scan.shade[i] : null }; }) : []);
     },
+    flags: function (scanId, ansJson) { return JSON.stringify(flagsOf(scanId, JSON.parse(ansJson))); },
     score: function (scanId, ansJson, gate) {
       return JSON.stringify(BM.scoreScan(BM.scanById[scanId], JSON.parse(ansJson), gate === null || gate === undefined ? undefined : !!gate));
     }

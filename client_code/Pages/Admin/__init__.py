@@ -1,27 +1,34 @@
+import datetime
+import json
+
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import AdminTemplate
-from ... import bm, state
+from ... import bm, state, trust
 
-TABS = ["overview", "usage", "feedback", "users", "demo"]
+TABS = ["overview", "reviews", "lines", "readers", "usage", "feedback", "users", "demo"]
+LOOK_AGAIN = 90  # days after which a help line should be opened again
 
 
 class Admin(AdminTemplate):
-    """#admin/<tab>: overview numbers (counts only: admins never see logbook contents), usage of each check, the old feedback inbox, users (admin / active switches) and the demo data.
+    """#admin/<tab>: overview numbers (counts only: admins never see logbook contents), the review desk, when each help line was last checked, what readers said, usage of each check, the old feedback inbox, users (admin / active switches) and the demo data.
     Each tab is its own address, so the browser's back button works."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.tab = args[0] if args and args[0] in TABS else "overview"
         self._filter = "new"
-        parts = {"overview": self.overview_part, "usage": self.usage_part, "feedback": self.feedback_part,
+        parts = {"reviews": self.reviews_part, "lines": self.lines_part, "readers": self.readers_part, "overview": self.overview_part, "usage": self.usage_part, "feedback": self.feedback_part,
                  "users": self.users_part, "demo": self.demo_part}
-        tabs = {"overview": self.tab_overview, "usage": self.tab_usage, "feedback": self.tab_feedback,
+        tabs = {"reviews": self.tab_reviews, "lines": self.tab_lines, "readers": self.tab_readers, "overview": self.tab_overview, "usage": self.tab_usage, "feedback": self.tab_feedback,
                 "users": self.tab_users, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
+        self.reviews_panel.add_event_handler("x-changed", lambda **e: self._reviews())
+        self.readers_panel.add_event_handler("x-changed", lambda **e: self._readers())
         getattr(self, "_" + self.tab)()
 
     # ---- overview
@@ -34,6 +41,57 @@ class Admin(AdminTemplate):
         self.s_plan.text, self.s_journal.text = str(d["plan"]), str(d["journal"])
         self.demo_line.text = "Demo data is %s (%d demo people). Manage it in the Demo data tab." % (
             d["demo"]["state"], d["demo"]["counts"].get("users", 0))
+
+    # ---- reviews: only a real, licensed person, for one version of one page
+    def _reviews(self):
+        trust.forget_reviews()
+        self._pages = {(k, lang): t for k, t, lang in trust.pages()}
+        self.r_page.items = [("%s%s (#%s)" % (t, ", in French" if lang == "fr" else "", ("fr/" if lang == "fr" else "") + k), "%s|%s" % (lang, k)) for (k, lang), t in self._pages.items()]
+        rows, good = [], set()
+        for r in state.call("admin_reviews") or []:
+            now = r["version"] == trust.version(r["page"], r["lang"])
+            stands = not r["withdrawn"]
+            if stands and now:
+                good.add((r["page"], r["lang"]))
+            rows.append({"id": r["id"], "title": self._pages.get((r["page"], r["lang"]), r["page"]) + (", in French" if r["lang"] == "fr" else ""), "stands": stands,
+                         "who": "%s, %s, licence %s (%s), %s" % (r["name"], r["profession"], r["licence"], r["body"], r["on"]),
+                         "state": "Withdrawn" if not stands else "Shown on the page" if now else "The text changed since: no longer shown. Ask for a new review."})
+        self.reviews_panel.items = rows
+        self.reviews_line.text = "%d of %d pages carry a review of their current text." % (len(good), len(self._pages))
+
+    @handle("r_save", "click")
+    def r_save_click(self, **event_args):
+        lang, _, page = str(self.r_page.selected_value or "|").partition("|")
+        d = {"page": page, "lang": lang, "version": trust.version(page, lang) if page else "", "name": self.r_name.text, "profession": self.r_profession.text,
+             "licence": self.r_licence.text, "body": self.r_body.text, "on": str(self.r_on.date or ""), "confirmed": bool(self.r_confirm.checked)}
+        if state.call("review_add", d) is not None:
+            state.toast("The page now shows this review", "ok")
+            self.r_confirm.checked = False
+            self._reviews()
+
+    # ---- help lines
+    def _lines(self):
+        extra = state.call("help_extra") or {}
+        window.BMHelp.setDates(json.dumps(extra.get("dates") or {}))
+        today, rows = datetime.date.today(), []
+        for i in json.loads(window.BMHelp.list()):
+            y, m, d = (int(x) for x in i["checked"].split("-"))
+            i["old"] = (today - datetime.date(y, m, d)).days > LOOK_AGAIN
+            rows.append(i)
+        rows.sort(key=lambda i: i["checked"])
+        self.lines_panel.items = rows
+        old = len([i for i in rows if i["old"]])
+        self.lines_line.text = "%d lines. %s" % (len(rows), "%d were last checked more than %d days ago." % (old, LOOK_AGAIN) if old else "All checked in the last %d days." % LOOK_AGAIN)
+
+    # ---- readers
+    def _readers(self):
+        d: dict = state.call("admin_reader_notes") or {"rows": [], "pages": [], "new": 0}
+        say = lambda ok, a, b: a if ok else b
+        self.readers_panel.items = [{"id": r["id"], "line": r["line"], "status": r["status"],
+                                     "head": "#%s%s: %s, %s (%s)" % ("fr/" if r["lang"] == "fr" else "", r["page"], say(r["kind"], "kind", "not quite kind"), say(r["clear"], "clear", "not quite clear"), r["created"][:10])}
+                                    for r in d["rows"]]
+        self.readers_line.text = "%s, %d new." % (state.plural(len(d["rows"]), "note"), d["new"]) if d["rows"] else "Nobody has written yet."
+        self.worst_panel.items = bm.lis(["#%s%s: kind %d of %d, clear %d of %d" % ("fr/" if p["lang"] == "fr" else "", p["page"], p["kind"], p["n"], p["clear"], p["n"]) for p in d["pages"][:8]])
 
     # ---- usage
     def _usage(self):

@@ -53,7 +53,7 @@ class Reading(ReadingTemplate):
             self.pairs_panel.items = [{"q": r[0], "a": r[1], "b": r[2]} for r in d["rows"]]
             self.tell.text = d["tell"]
             conds = bm.by_id("conditions")
-            self.rows_panel.items = [{"href": "#manual/" + i, "title": "Read about " + name, "sub": ""} for i, name in zip(d["ids"], (d["a"], d["b"])) if i in conds]
+            self.rows_panel.items = [{"href": "#manual/" + i, "title": "The page about " + conds[i]["n"], "sub": ""} for i, name in zip(d["ids"], (d["a"], d["b"])) if i in conds]
         self.folds_panel.items = d.get("folds") or []
         self.foot.show(key, lang)
 

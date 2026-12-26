@@ -61,7 +61,8 @@ class Entry(EntryTemplate):
         if c.get("bay") == "adhd":
             tries.insert(0, {"href": "#adhd", "title": "Everything for ADHD", "sub": ""})
         folds.append({"h": "What you can try", "key": "try", "ul": c.get("diy"), "rows": tries})
-        ps = [c.get("under", ""), st[0] + ": " + st[1]]
+        aka = ", ".join(c.get("aka") or [])
+        ps = [c.get("under", ""), "Also called: %s." % aka if aka else "", st[0] + ": " + st[1]]
         if c.get("myth"):
             ps.append("People say: “%s” %s" % (c["myth"][0], c["myth"][1]))
         folds.append({"h": "What is going on underneath", "key": "under", "ps": [p for p in ps + [c.get("stat", "")] if p]})
@@ -75,9 +76,6 @@ class Entry(EntryTemplate):
         pats = [p["id"] for p in bm.items("patterns") if c["id"] in (p.get("conds") or [])][:6]
         if pats:
             folds.append({"h": "Where it can come from", "rows": bm.rows("patterns", pats)})
-        aka = c.get("aka") or []
-        if aka:
-            folds.append({"h": "Other names", "ps": [", ".join(aka) + "."]})
         return folds
 
     def help_click(self, event):

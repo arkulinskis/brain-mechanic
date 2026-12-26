@@ -5,9 +5,10 @@ from ... import state
 
 
 class WaitWeek(WaitWeekTemplate):
-    """One week of the waiting-room route: item = {badge, title, why, steps: [WaitStep items]}."""
+    """One week of the waiting-room route, folded: item = {badge, title, why, steps, open}."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
-        state.heading(self.title, 2)
-        self.steps_panel.items = self.item.get("steps") or []
+        self.steps_panel.items = self.item["steps"]
+        if self.item.get("open"):
+            state.set_attr(self, "open", "")

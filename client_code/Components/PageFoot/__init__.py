@@ -42,10 +42,10 @@ class PageFoot(PageFootTemplate):
 
     def _review(self):
         self.review.text = trust.review_line(self._page, self._lang)
-        src = trust.sources(self._page)
+        src = trust.sources(self._page, self._lang)
         self.sources_box.visible = bool(src)
         self.sources_cap.text = "Sources : " if self._lang == "fr" else "Sources: "
-        self.sources_panel.items = [{"href": u, "text": n + ("," if k < len(src) - 1 else ".")} for k, (n, u) in enumerate(src)]
+        self.sources_panel.items = [{"href": u, "text": n + ("; " if k < len(src) - 1 else ".")} for k, (n, u) in enumerate(src)]
 
     @handle("review_timer", "tick")
     def review_timer_tick(self, **event_args):

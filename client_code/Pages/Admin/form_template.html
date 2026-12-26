@@ -4,6 +4,9 @@
       <div class="ui-page-head"><div><h1>Admin</h1><p class="muted">Only admins see this page.</p></div></div>
       <nav class="ui-tabs">
         <a href="#admin/overview" anvil:name="tab_overview"><i class="ic ic-grid"></i>Overview</a>
+        <a href="#admin/reviews" anvil:name="tab_reviews"><i class="ic ic-shield"></i>Reviews</a>
+        <a href="#admin/lines" anvil:name="tab_lines"><i class="ic ic-phone"></i>Help lines</a>
+        <a href="#admin/readers" anvil:name="tab_readers"><i class="ic ic-chat"></i>Readers</a>
         <a href="#admin/usage" anvil:name="tab_usage"><i class="ic ic-scan"></i>Usage</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
@@ -24,8 +27,37 @@
         <anvil-component type="Label" name="demo_line" prop:role='["fine-print", "ad-demo-line"]'></anvil-component>
       </div>
 
+      <div anvil:name="reviews_part">
+        <anvil-component type="Label" name="reviews_line" prop:role='["bmq-lead"]'></anvil-component>
+        <p class="muted">Only a real, licensed professional who read this exact text and agreed to be named. When a sentence on the page changes, the name disappears by itself.</p>
+        <div class="bmq-adform">
+          <label class="ui-field"><span>Page</span><anvil-component type="DropDown" name="r_page" prop:include_placeholder="True" prop:placeholder="Choose the page"></anvil-component></label>
+          <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="r_name"></anvil-component></label>
+          <label class="ui-field"><span>Profession</span><anvil-component type="TextBox" name="r_profession"></anvil-component></label>
+          <label class="ui-field"><span>Licence number</span><anvil-component type="TextBox" name="r_licence"></anvil-component></label>
+          <label class="ui-field"><span>Issued by (order or college)</span><anvil-component type="TextBox" name="r_body"></anvil-component></label>
+          <div class="ui-field"><span>Date of the review</span><anvil-component type="DatePicker" name="r_on" prop:format="YYYY-MM-DD"></anvil-component></div>
+        </div>
+        <anvil-component type="CheckBox" name="r_confirm" prop:text="I looked up the licence, this person read this version, and they agreed to be named." prop:role='["bmq-check"]'></anvil-component>
+        <anvil-component type="Button" name="r_save" prop:text="Record the review" prop:role='["btn", "btn-primary"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="reviews_panel" prop:item_template="Brain_Mechanic.Items.ReviewRow"></anvil-component>
+      </div>
+
+      <div anvil:name="lines_part">
+        <anvil-component type="Label" name="lines_line" prop:role='["bmq-lead"]'></anvil-component>
+        <p class="muted">Open the page, look at number, hours and cost, then press “Still right”. A changed number is edited in theme/assets/bm-help.js. Oldest first.</p>
+        <anvil-component type="RepeatingPanel" name="lines_panel" prop:item_template="Brain_Mechanic.Items.LineRow"></anvil-component>
+      </div>
+
+      <div anvil:name="readers_part">
+        <anvil-component type="Label" name="readers_line" prop:role='["bmq-lead"]'></anvil-component>
+        <p class="muted">Pages that need another look come first in the short list. Nobody’s name is stored.</p>
+        <anvil-component type="RepeatingPanel" name="worst_panel" prop:item_template="Brain_Mechanic.Items.Li" prop:role='["bmq-list"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="readers_panel" prop:item_template="Brain_Mechanic.Items.ReaderRow"></anvil-component>
+      </div>
+
       <div anvil:name="usage_part">
-        <p class="muted">How often each check is run (anonymous tallies; no answers are stored) and how many results members saved. Demo tallies are shown separately while demo data is loaded.</p>
+        <p class="muted">How often each check was run until 26 December 2026, when the app stopped counting (nothing is sent any more when someone takes a check), and how many results members saved.</p>
         <anvil-component type="RepeatingPanel" name="usage_panel" prop:item_template="Brain_Mechanic.Items.UsageRow"></anvil-component>
       </div>
 
