@@ -1138,7 +1138,7 @@ ol.bm-steps li::before { content: counter(st); position: absolute; left: 0; top:
 .anvil-role-tile-text { color: var(--c-muted); font-size: .95rem; }
 .anvil-role-tile-tag { font: 700 .75rem/1 var(--font-mono); letter-spacing: .1em; color: var(--c-accent); }
 .tile-link { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
-.tile.bm-stat .anvil-role-tile-title { font: 700 .75rem/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c-accent); }
+.tile.bm-stat .anvil-role-tile-title { font: 700 .75rem/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--c-accent) 75%, var(--c-ink)); }
 .tile.bm-stat .anvil-role-tile-text { color: var(--c-ink); font-size: .92rem; }
 .tile.lp-step { position: relative; padding-top: 62px; }
 .tile.lp-step .anvil-role-tile-tag { position: absolute; top: 18px; left: 20px; letter-spacing: .1em; font-size: .78rem; }

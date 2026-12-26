@@ -79,7 +79,7 @@
       sub: 'Il n’y a pas de « pas assez grave » pour appeler.', other: 'Un autre pays', more: 'Tous les autres pays', abuse: 'Vivre avec de la violence', plan: 'Faire un plan de sécurité', breathe: 'Respirer lentement', close: 'Fermer', checked: 'Vérifié sur la page officielle', official: 'page officielle', key: 'S’ouvre sur chaque page. Touche : F8.', lang: 'English', new: ' (ouvre une nouvelle page)' }
   };
   var CSS = '.bmh-btn{position:fixed;top:12px;right:14px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:#a3201a;color:#fff;font:700 15px/1 Georgia,"Times New Roman",serif;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.35)}' +
-    '.bmh-btn:hover{background:#8a1812}.bmh-btn:focus-visible,.bmh a:focus-visible,.bmh button:focus-visible,.bmh summary:focus-visible,.bmh select:focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}' +
+    '.lk-open>.bmh-btn{top:auto;bottom:14px}.bmh-btn:hover{background:#8a1812}.bmh-btn:focus-visible,.bmh a:focus-visible,.bmh button:focus-visible,.bmh summary:focus-visible,.bmh select:focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}' +
     '.bmh-dlg{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border-radius:14px;background:#fffaf0;color:#1b1715;overflow:auto;overscroll-behavior:contain}' +
     '.bmh-dlg::backdrop{background:rgba(20,12,8,.72)}.bmh-in{padding:20px 22px 22px}' +
     '.bmh{font:17px/1.5 Georgia,"Times New Roman",serif;color:inherit}.bmh h2{font:700 26px/1.2 Georgia,"Times New Roman",serif;margin:0 0 10px;color:inherit}.bmh h3{font:700 18px/1.3 Georgia,"Times New Roman",serif;margin:0;color:inherit}.bmh p{margin:0 0 10px}' +
@@ -194,8 +194,10 @@
       if (what === 'lang') { override = dlg.lang === 'fr' ? 'en' : 'fr'; draw(); dlg.querySelector('[data-bmh="lang"]').focus(); }
     });
     label();
-    document.body.insertBefore(dlg, document.body.firstChild);
-    document.body.insertBefore(btn, document.body.firstChild);
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });   // only the help closes, not the page under it
+    /* Beside <body>, not in it: the legal page and dialogs switch everything in <body> off (inert) while they are open. */
+    document.documentElement.insertBefore(btn, document.body);
+    document.documentElement.insertBefore(dlg, document.body);
   }
   /* F8 works from anywhere, also while typing and while a check, a dialog or the audio is running. */
   window.addEventListener('keydown', function (e) { if (e.key === 'F8' && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); mount(); open(); } }, true);

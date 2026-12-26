@@ -35,6 +35,10 @@ class Shell(ShellTemplate):
         node.classList.add("page-" + (page or "none"))
         self.member_actions.visible = bool(me)
         self.guest_actions.visible = not me and page != "auth"
+        french = str(window.location.hash).startswith("#fr")
+        self.dom_nodes["plaque_b"].textContent = "Personne ici n’est médecin." if french else "Nobody here is a doctor."
+        self.dom_nodes["plaque_t"].textContent = "Pour mieux se comprendre, jamais un avis médical." if french else "For self-reflection, never medical advice."
+        self.dom_nodes["plaque_b"].parentElement.setAttribute("lang", "fr" if french else "en")
         self.menu.visible = False
         self.sheet.visible = False
         state.set_attr(self.brand, "href", "#garage" if me else "#landing")

@@ -11,6 +11,24 @@ it's for fun and self-reflection, never medical advice**, and the app says so on
 
 ## What it does
 
+**Since December 2026 every page is quiet:** one thought, one next step, the rest in folds. Count words and buttons before
+adding anything. Where the older notes below differ, this part is right:
+- **Help now** (`theme/assets/bm-help.js`) replaced the Emergency brake: a red button and F8 on every page, above dialogs
+  and the legal page, working before Anvil loads and without a network. Each line has its official page and the date it was
+  last checked; Admin > Help lines marks lines not checked for 90 days.
+- **Page foot:** who reviewed the page, or "Not yet reviewed by a professional", its sources, and "Was this page kind and
+  clear?". Reviews are entered in Admin > Reviews and belong to a fingerprint of the text (`trust.version`), so a name
+  disappears by itself when a sentence changes. Never enter an invented person.
+- **Nothing is kept unless you ask:** entries stay in the tab until "Keep it on this device". `#private` shows what is
+  stored and erases browser and server in one go. People with older data keep it until they decide.
+- **Appointment page** (`#workorder`, was the Work order): six short questions, a sheet to print, no diagnosis words; words
+  that sound like a crisis open help first.
+- **New pages:** `#mixups`, `#care/partner|parent|friend`, `#affordable` (Québec), `#private`, `#fr` (home, help, safety,
+  seven entries, official French PHQ-9 and GAD-7; `client_code/content_fr.py`).
+- **Read it to me:** nine recorded pages (`tools/read_aloud.py`). The player hides itself when the text changed since the
+  recording: record that page again.
+- **Landing:** the lookup box beside a small brass engine you can calm (`bm-nd.js`; a still picture with reduced motion).
+
 **For everyone (no account needed):**
 - **Disclaimer plaque + Emergency brake** under the header on every page: "Not a doctor's office…" and a red button
   that opens crisis lines (US/Canada 988, Québec 1-866-APPELLE, Samaritans 116 123, Lifeline 13 11 14, NZ 1737, France
