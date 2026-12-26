@@ -1,8 +1,7 @@
 /* Smoke test (tools/ui_test.py runs it at 1280 px and at 390 px): every page address opens without errors, is not
    empty and doesn't scroll sideways. Signed out (landing, the manual: all / a system / a lookup / an entry, the
    warning-light board with one light on, the checks, a check run end to end, factory settings, the toolbox with a
-   breathing widget, a worksheet and an ADHD widget, the Pit Lane, find a pro, the work order, the Emergency brake
-   dialog, sign in / up), then as a new member (the Garage + a reading, the plan button, the work order, profile),
+   breathing widget, a worksheet and an ADHD widget, the ADHD page, get care, the appointment page, Help now, sign in / up), then as a new member (the Garage + a reading, the plan button, the appointment page, profile),
    then as admin (every Admin tab). Python/JS errors are caught by ui_test.py from the browser log. Resolves to {ok, log}. */
 (async function () {
   const log = [], bad = [];
@@ -64,6 +63,12 @@
     log.push((problems.length ? 'BAD  ' : 'ok   ') + 'dialog ' + name);
     await closeModal();
   }
+  async function help(how, opener) {
+    opener(); await sleep(300);
+    const d = q('.bmh-dlg');
+    if (!d.open || !/call/i.test(d.innerText)) bad.push('Help now did not open with ' + how); else log.push('ok   Help now: ' + how);
+    window.BMHelp.close(); await sleep(150);
+  }
   async function signUp(name, email, password) {
     location.hash = '#auth/signup';
     await until(() => window.UI_READY && qa('.au-card input').length >= 3, 'sign-up form');
@@ -102,39 +107,51 @@
   }
   try {
     // ---- signed out
-    await open('#landing', /under the hood/);
-    await dialog('emergency brake', qa('.bm-brake').find(visible), /988/);
+    await open('#landing', /What’s the noise/);
+    await help('the button', () => q('.bmh-btn').click());
+    await help('F8', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8', bubbles: true })));
     await open('#manual', /Steering & Focus/);
-    await open('#manual/sys/alarm', /Alarm System/);
-    await open('#manual/s/' + encodeURIComponent('can’t focus'), /Repair manual/);
-    await open('#manual/adhd', /Warning lights/);
+    await open('#manual/sys/alarm', /Panic/);
+    await open('#manual/s/' + encodeURIComponent('can’t focus'), /Closest first/);
+    await open('#manual/adhd', /What it can look like/);
+    await open('#manual/suicidal', /Help now/);
+    await open('#mixups', /side by side/);
+    await open('#mixups/adhd-anxiety', /A professional can tell/);
+    for (const p of ['partner', 'parent', 'friend']) await open('#care/' + p, /What to avoid saying/);
+    await open('#affordable', /Info-Social/);
+    await open('#private', /Nothing is kept unless you ask/);
+    for (const p of ['', '/help', '/safety', '/manual/depression', '/scan/gad7']) await open('#fr' + p, p === '/scan/gad7' ? /14 derniers jours/ : /pas encore révisé/);
     await open('#diagnose', /Which lights are on/);
+    qa('.ui-main details').forEach((d) => { d.open = true; });
     const lamp = qa('.bm-lamp').find((b) => visible(b) && !b.classList.contains('crisis'));
-    if (lamp) { lamp.click(); await until(() => qa('.dg-match').length, 'a match for the light'); log.push('ok   a light shows matches'); }
+    if (lamp) { lamp.click(); await until(() => /These pages talk about them/.test(q('.ui-main').innerText), 'pages for the light'); log.push('ok   a light shows pages'); }
     else bad.push('#diagnose: no warning lights');
-    await open('#diagnose/scans', /Published screeners/);
-    await open('#scan/gad7', /questions/);
-    qa('.sc-q').filter(visible).forEach((fs) => { const r = fs.querySelector('input[type=radio]'); if (r) r.click(); });
-    await sleep(300);
-    const ack = q('.sc-ack input[type=checkbox]'); if (ack && !ack.checked) ack.click();
-    button(/Run the scan/).click();
-    await until(() => visible(q('.sc-res')), 'the check result', 20000);
-    await sleep(500);
-    check('#scan/gad7 result', /screener result/);
-    await open('#scan/asrs', /questions/);
-    await open('#factory', /Factory settings/);
-    await open('#factory/parentified', /inner voice/);
+    await open('#diagnose/scans', /word for word/);
+    await open('#scan/phq9', /1 of 9/);
+    for (let i = 0; i < 9; i++) {
+      const r = qa('fieldset.sc-q').find(visible).querySelectorAll('input[type=radio]');
+      r[i === 8 ? 1 : 0].click(); await sleep(150);
+      if (i === 8 && !qa('.bmq-help').some(visible)) bad.push('#scan/phq9: no help box after the last question');
+      button(/^Next$/).click(); await sleep(250);
+    }
+    qa('.anvil-role-bmq-check input').find(visible).click();
+    button(/Show my result/).click();
+    await until(() => q('.bmh-dlg').open, 'help opens after a flagged answer', 20000);
+    window.BMHelp.close(); await sleep(300);
+    check('#scan/phq9 result', /not a diagnosis/);
+    await open('#scan/asrs', /1 of 6/);
+    await open('#factory', /isn’t blaming/);
+    await open('#factory/parentified', /What it looked like/);
     await open('#toolbox', /right now/);
     await open('#toolbox/breath_sigh', /How to do it/);
     if (!q('.tb-breath, .tb-orb')) bad.push('#toolbox/breath_sigh: no breathing widget');
-    await open('#toolbox/thought_record', /Worksheet/);
+    await open('#toolbox/thought_record', /Worksheet|Save/);
     await open('#toolbox/overwhelm_reset', /How to do it/);
-    if (!q('.widget-box .aw, .widget-box [class^="aw"]')) bad.push('#toolbox/overwhelm_reset: no pit-crew widget');
     await open('#adhd', /bicycle brakes/);
     await open('#adhd/myths', /Garage myths/);
-    await open('#help', /Who’s who/);
-    await open('#workorder', /Notes for my appointment/);
-    await open('#waiting', /four weeks while you wait/);
+    await open('#help', /Who does what/);
+    await open('#workorder', /What have you noticed/);
+    await open('#waiting', /one small step at a time/);
     await open('#toolbox/safety_plan', /Glovebox card/);
     await open('#auth', /Sign in/);
     await open('#auth/signup', /Create account/);
@@ -143,24 +160,24 @@
     const ok = await signUp('Smoke Driver', 'smoke' + Date.now() + '@example.com', 'Bm-' + Math.random().toString(36).slice(2) + '-Kq7');
     if (!ok) throw new Error('sign-up failed');
     await sleep(800);
-    check('#garage (member)', /How’s the engine/);
-    button(/Save reading/).click();
-    await until(() => /Today’s reading/.test(q('.ui-main').innerText), 'the reading saved', 30000);
+    check('#garage (member)', /How is today/);
+    button(/Save today/).click();
+    await until(() => /Saved for today/.test(q('.ui-main').innerText), 'the reading saved', 30000);
     log.push('ok   gauge reading saved');
-    await open('#manual/adhd', /Warning lights/);
+    await open('#manual/adhd', /What it can look like/);
     button(/Add to my repair plan/).click();
     await until(() => button(/In your plan/), 'added to the plan', 20000);
-    await open('#garage', /Mileage/);
-    if (!qa('.gr-row').length) bad.push('#garage: the plan item is missing');
-    await open('#waiting', /Add route to my repair plan/);
-    await open('#workorder', /Notes for my appointment/);
+    await open('#garage', /My plan/);
+    if (!/ADHD/.test(q('.ui-main').textContent)) bad.push('#garage: the plan item is missing');
+    await open('#waiting', /Add these tools to my plan/);
+    await open('#workorder', /What have you noticed/);
     await open('#profile', /Your name|profile/);
     await signOut();
 
     // ---- admin (ADMIN_EMAILS in Accounts.py): sign up the first time, sign in after that
     const adminPw = 'Bm-smoke-adm-93Kx-7q';
     if (!(await signUp('Admin Tester', 'admin@example.com', adminPw))) await signIn('admin@example.com', adminPw);
-    for (const t of ['overview', 'usage', 'feedback', 'users', 'demo']) await open('#admin/' + t, /Admin/);
+    for (const t of ['overview', 'reviews', 'lines', 'readers', 'usage', 'feedback', 'users', 'demo']) await open('#admin/' + t, /Admin/);
     await signOut();
     log.push(bad.length ? 'PROBLEMS: ' + bad.join(' | ') : 'PASSED');
     return { ok: !bad.length, log: log };

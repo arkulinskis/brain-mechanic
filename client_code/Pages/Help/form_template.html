@@ -4,7 +4,8 @@
       <h1>Get care</h1>
       <p class="bmq-lead">Start with a family doctor, or with one phone call. You don’t have to know what it is first.</p>
       <div class="bmq-next"><a class="ui-btn primary" href="#workorder">Write a page for the appointment</a></div>
-      <details class="bmq-fold"><summary>I need someone to talk to now</summary><div class="bmq-in"><anvil-component type="Brain_Mechanic.Components.HelpLines" name="lines"></anvil-component></div></details>
+      <anvil-component type="Brain_Mechanic.Components.ReadBar" name="read_bar"></anvil-component>
+      <details class="bmq-fold" data-read="lines"><summary>I need someone to talk to now</summary><div class="bmq-in"><anvil-component type="Brain_Mechanic.Components.HelpLines" name="lines"></anvil-component></div></details>
       <anvil-component type="RepeatingPanel" name="folds_panel" prop:item_template="Brain_Mechanic.Items.Fold" prop:role='["contents"]'></anvil-component>
       <div class="bmq-sec bmq-rows">
         <a class="bmq-row" href="#waiting"><b>I’m on a waiting list</b><small>Four weeks, one small step at a time</small></a>

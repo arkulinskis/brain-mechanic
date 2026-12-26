@@ -207,6 +207,8 @@
     setDates: function (json) { dates = JSON.parse(json || '{}'); },
     /* draw the lines into an element of a page (the #help page) */
     into: function (el, lang) { el.classList.add('bmh'); el.lang = lang || 'en'; el.innerHTML = html(lang || 'en'); addExtra(el, lang || 'en'); },
+    /* the numbers of some lines, as text: what the recording on the help page is tied to */
+    numbers: function (ids) { return JSON.stringify(ids.map(function (id) { return [id, L[id].acts.map(function (a) { return T.en[a[0]] + ' ' + a[1]; }).join(', ')]; })); },
     /* every line for the owner's list: [{id, name, region, numbers, src, checked}] */
     list: function () {
       var out = [];

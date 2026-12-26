@@ -133,6 +133,10 @@
 .anvil-role-bmq-list .bm-li::before { top: .92em; }
 .anvil-role-bmq-bigb > button { min-height: 52px; padding-inline: 24px; font-size: 1.05rem; }
 .bmq-under-a { min-height: 44px; display: inline-flex; align-items: center; }
+.bmq-quiz .anvil-role-sc-opt input[type="radio"] { position: static !important; margin: 0; flex: none; width: 20px; height: 20px; }
+.bmq-quiz .bmq-hide, .bmq-hide { display: none !important; }
+:is(.anvil-role-app-dialog, .app-dialog) :is(.modal-footer, .anvil-modal-footer) button { min-height: 46px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); font: 600 1rem/1 var(--font-body); }
+:is(.anvil-role-app-dialog, .app-dialog) :is(.modal-footer, .anvil-modal-footer) button:hover { background: var(--c-surface-2); }
 /* the check's frame */
 .bmq-quiz-head { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; } .bmq-quiz-head .anvil-role-bmq-qt { font: 600 1.1rem/1.3 var(--font-display); }
 .bmq-quiz .anvil-role-bmq-stem { font-size: 1.02rem; padding-bottom: 8px; }

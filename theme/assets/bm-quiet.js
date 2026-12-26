@@ -75,9 +75,9 @@
     a.addEventListener('timeupdate', function () {
       if (!box.isConnected) return a.pause();
       var k = null; r.t.forEach(function (t) { if (a.currentTime >= t[0]) k = t[1]; });
-      var el = k && root.querySelector('[data-read="' + k + '"]');
+      var el = k && root.querySelector('.ui-main [data-read="' + k + '"], .ui-main [data-line="' + k + '"]');
       if (el && el !== part) {
-        if (el.tagName === 'DETAILS') el.open = true;
+        for (var p = el; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
         mark(el);
         var b = el.getBoundingClientRect();
         if (b.top < 80 || b.bottom > innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
