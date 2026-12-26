@@ -24,17 +24,24 @@ PAGES = {
     "factory": (None, "Factory settings"),
     "adhd": (None, "ADHD Pit Lane"),
     "toolbox": (None, "Toolbox"),
-    "help": (None, "Find a mechanic"),
-    "workorder": (None, "Work order"),
+    "help": (None, "Get care"),
+    "affordable": (None, "Affordable care in Québec"),
+    "care": (None, "For someone I care about"),
+    "mixups": (None, "Similar but different"),
+    "private": (None, "Private by design"),
+    "fr": (None, "Le manuel de votre esprit"),
+    "workorder": (None, "Appointment page"),
     "waiting": (None, "The waiting room: while you wait for care"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
 NAV = [("garage", "Garage", "dash", "user"), ("manual", "Manual", "book", None), ("diagnose", "Diagnose", "scan", None),
-       ("factory", "Upbringing", "factory", None), ("adhd", "ADHD", "flag", None), ("toolbox", "Toolbox", "wrench", None),
-       ("help", "Get help", "shield", None)]
+       ("toolbox", "Toolbox", "wrench", None), ("help", "Get care", "users", None)]
+# Quiet on purpose: five links at most. Everything else is one step away, in the pages or the phone's More sheet.
+SHEET = [("factory", "Upbringing", "factory", None), ("adhd", "ADHD", "flag", None), ("care", "For someone I care about", "users", None),
+         ("workorder", "Appointment page", "clipboard", None)]
 TABS_MEMBER = ["garage", "manual", "diagnose", "toolbox"]  # the phone tab bar; the rest goes in More
-TABS_GUEST = ["manual", "diagnose", "factory", "toolbox"]
+TABS_GUEST = ["manual", "diagnose", "toolbox", "help"]
 APP_NAME = "Brain Mechanic"
 _r: dict = {"after": "", "listening": False, "page": None}
 
@@ -90,6 +97,15 @@ def _form(name, args):
     if name == "help":
         from .Pages.Help import Help
         return Help
+    if name in ("affordable", "care", "mixups", "private", "fr"):
+        if name == "private":
+            from .Pages.Private import Private
+            return Private
+        if name == "fr" and arg == "scan":
+            from .Pages.Scan import Scan
+            return Scan
+        from .Pages.Reading import Reading
+        return Reading
     if name == "workorder":
         from .Pages.Workorder import Workorder
         return Workorder
@@ -138,7 +154,9 @@ def show():
     old = _r["page"]
     if old is not None and hasattr(old, "leave"):
         old.leave()  # stop the old page's timers
-    page = _form(name, args)(args=args)
+    form = _form(name, args)
+    window.eval("document.documentElement").setAttribute("lang", "fr" if name == "fr" else "en")
+    page = form(args=args, address=name) if name in ("affordable", "care", "mixups", "fr") else form(args=args)
     _r["page"] = page
     window.document.title = (getattr(page, "page_title", None) or PAGES[name][1]) + " · " + APP_NAME
     anvil.open_form(page)

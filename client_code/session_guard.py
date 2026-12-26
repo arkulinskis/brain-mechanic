@@ -98,7 +98,7 @@ def _restore_fields(tries=0):
         _store("draft", remove=True)
         return
     fields = _fields()
-    if not window.UI_READY or len(fields) != int(data.count):
+    if not getattr(window, "UI_READY", False) or len(fields) != int(data.count):
         if tries < 40:  # the page may still be loading its data (up to ~12 s)
             window.setTimeout(lambda: _restore_fields(tries + 1), 300)
         else:
@@ -149,7 +149,7 @@ def _report(err):
         tb = getattr(err, "traceback", None)
         if isinstance(tb, (list, tuple)):
             tb = "\n".join(str(x) for x in tb)
-        page = str(window.location.pathname or "") + str(window.location.hash or "")
+        page = str(window.location.pathname or "") + str(window.location.hash or "").split("/")[0]  # never which entry or search
         anvil.server.call_s("log_client_error", type(err).__name__, str(err)[:1000],
                             None if tb is None else str(tb)[:4000], page[:300])
     except Exception:

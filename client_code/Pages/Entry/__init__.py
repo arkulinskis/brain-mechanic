@@ -1,65 +1,84 @@
 from anvil import *
 
 from ._anvil_designer import EntryTemplate
-from ... import bm, state
+from ... import bm, content, state, trust
+
+SHOWN = 4  # signs shown before the fold
 
 
 class Entry(EntryTemplate):
-    """#manual/<id>: one manual entry: warning lights, under the hood, garage myth, what professionals do, self-repair,
-    tools, often mixed up with, factory settings that feed it; the side has the check, how common, its lights and
-    when to see a pro."""
+    """#manual/<id>: one manual entry, one thought at a time: what it is, a few signs, one next step. Everything else is
+    folded: when to see a professional, what to try, what is underneath, what professionals do, what it is mixed up with,
+    where it can come from. Urgent entries start with Help now."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         c = bm.one("conditions", list(args)[0])
         m = bm.meta()
-        s = m["systemById"].get(c["sys"]) or {}
         st = m["STATUS"].get(c["st"]) or m["STATUS"]["concept"]
         self.page_title = c["n"]
         state.set_attr(self.back_link, "href", "#manual/sys/" + c["sys"])
-        self.back_text.text = s.get("name", "")
-        self.code.text = c.get("code", "")
-        self.status.text, self.status.tooltip = st[0], st[1]
-        self.status.role = ["bm-st", c["st"]]
-        self.where_icon.classes.add("ic-" + s.get("icon", "sparkle"))
-        self.where.text = s.get("name", "")
+        self.back_text.text = (m["systemById"].get(c["sys"]) or {}).get("name", "Manual")
         self.title.text = c["n"]
         state.heading(self.title, 1)
         self.line.text = c.get("line", "")
-        aka = c.get("aka") or []
-        self.aka.text = "Also called: " + " · ".join(aka)
-        self.aka.visible = bool(aka)
-        self.bay_link.visible = c.get("bay") == "adhd"
-        self.urgent_box.visible = c.get("st") == "urgent"
-        self.signs_panel.items = bm.lis(c.get("signs"))
-        self.under.text = c.get("under", "")
-        self.status_note.text = st[1]
-        self.status_lead.text = st[0] + ":"
-        myth = c.get("myth")
-        self.myth_sec.visible = bool(myth)
-        self.myth_panel.items = [{"m": myth[0], "t": myth[1]}] if myth else []
-        self.pro.text = c.get("pro", "")
-        self.diy_panel.items = bm.lis(c.get("diy"))
-        tools = bm.cards("tools", c.get("tools"))
-        self.tools_sec.visible = bool(tools)
-        self.tools_panel.items = tools
-        conds = bm.by_id("conditions")
-        mix = [bm.chip("conditions", conds[i]) for i in (c.get("mix") or []) if i in conds]
-        self.mix_sec.visible = bool(mix)
-        self.mix_panel.items = mix
-        pats = [p for p in bm.items("patterns") if c["id"] in (p.get("conds") or [])][:6]
-        self.pats_sec.visible = bool(pats)
-        self.pats_panel.items = [bm.card("patterns", p) for p in pats]
-        scan = bm.by_id("scans").get(c.get("scan"))
-        self.scan_card.visible = bool(scan)
-        if scan:
-            self.scan_meta.text = "%s · %s · %s" % (scan["n"], scan.get("time", ""), "a published screener" if scan.get("kind") == "validated" else "our own pattern check")
-            state.set_attr(self.scan_link, "href", "#scan/" + scan["id"])
-        self.stat.text = c.get("stat", "")
-        lights = m["lightById"]
-        self.lights_panel.items = [{"text": lights[l]["label"]} for l in (c.get("lights") or []) if l in lights]
-        self.see_panel.items = bm.lis(c.get("see"))
+        self.status.text = st[0]
+        self.status.tooltip = st[1]
+        urgent = c.get("st") == "urgent" or c["id"] == "abuse"
+        self.urgent_box.visible = urgent
+        signs = c.get("signs") or []
+        self.signs_panel.items = bm.lis(signs[:SHOWN])
+        self._next(c, urgent)
+        self.folds_panel.items = self._folds(c, st, signs)
+        self.plan_button.visible = bool(state.me())
         self.plan_button.plan_kind, self.plan_button.plan_ref = "condition", c["id"]
+        key = "manual/" + c["id"]
+        self.foot.show(key)
+        self.read_bar.show(c["id"], trust.version(key))
 
-    def brake_click(self, event):
+    def _next(self, c, urgent):
+        scan = bm.by_id("scans").get(c.get("scan"))
+        tools = bm.by_id("tools")
+        if urgent and "safety_plan" in tools:
+            text, href, sub = "Write a safety plan", "#toolbox/safety_plan", ""
+        elif scan:
+            text, href = "Take the check", "#scan/" + scan["id"]
+            sub = "%s, %s" % (scan.get("time", ""), "a published screener" if scan.get("kind") == "validated" else "our own, not a validated test")
+        else:
+            tool = next((tools[t] for t in c.get("tools") or [] if t in tools), None)
+            if not tool:
+                self.next_box.visible = False
+                return
+            text, href, sub = tool["n"], "#toolbox/" + tool["id"], tool.get("time", "")
+        self.next_text.text, self.next_sub.text = text, sub
+        state.set_attr(self.next_link, "href", href)
+
+    def _folds(self, c, st, signs):
+        folds = [{"h": "When to see a professional", "key": "see", "ul": c.get("see"), "links": [["How to find one", "#help"]]}]
+        if len(signs) > SHOWN:
+            folds.insert(0, {"h": "More signs", "key": "more", "ul": signs[SHOWN:]})
+        tries = bm.rows("tools", c.get("tools"))
+        if c.get("bay") == "adhd":
+            tries.insert(0, {"href": "#adhd", "title": "Everything for ADHD", "sub": ""})
+        folds.append({"h": "What you can try", "key": "try", "ul": c.get("diy"), "rows": tries})
+        ps = [c.get("under", ""), st[0] + ": " + st[1]]
+        if c.get("myth"):
+            ps.append("People say: “%s” %s" % (c["myth"][0], c["myth"][1]))
+        folds.append({"h": "What is going on underneath", "key": "under", "ps": [p for p in ps + [c.get("stat", "")] if p]})
+        folds.append({"h": "What professionals do", "key": "pro", "ps": [c.get("pro", "")]})
+        pairs = content.PAIRS_OF.get(c["id"]) or []
+        conds = bm.by_id("conditions")
+        other = [i for i in c.get("mix") or [] if i in conds and not any(i in content.MIXUPS[p]["ids"] for p in pairs)]
+        if pairs or other:
+            folds.append({"h": "Often mixed up with", "rows": [{"href": "#mixups/" + p, "title": content.MIXUPS[p]["title"], "sub": "Side by side"} for p in pairs]
+                          + bm.rows("conditions", other), "ps": ["Only a professional who meets you can tell them apart for you."]})
+        pats = [p["id"] for p in bm.items("patterns") if c["id"] in (p.get("conds") or [])][:6]
+        if pats:
+            folds.append({"h": "Where it can come from", "rows": bm.rows("patterns", pats)})
+        aka = c.get("aka") or []
+        if aka:
+            folds.append({"h": "Other names", "ps": [", ".join(aka) + "."]})
+        return folds
+
+    def help_click(self, event):
         bm.crisis()

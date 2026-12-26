@@ -1,4 +1,4 @@
-<div class="dg-sys">
-  <div class="dg-sys-h"><i class="ic" anvil:name="icon"></i><anvil-component type="Label" name="title" prop:role='["dg-sys-title"]' bind:text="self.item['title']"></anvil-component></div>
-  <anvil-component type="RepeatingPanel" name="lamps_panel" prop:item_template="Brain_Mechanic.Items.Lamp" prop:role='["dg-lamps"]'></anvil-component>
-</div>
+<details class="bmq-fold">
+  <summary><anvil-component type="Label" name="title" bind:text="self.item['title']"></anvil-component><anvil-component type="Label" name="n" prop:role='["bmq-n"]'></anvil-component></summary>
+  <div class="bmq-in"><anvil-component type="RepeatingPanel" name="lamps_panel" prop:item_template="Brain_Mechanic.Items.Lamp" prop:role='["dg-lamps"]'></anvil-component></div>
+</details>

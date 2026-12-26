@@ -279,7 +279,7 @@
       myth: ['Asking someone about suicide might give them the idea.', 'Research shows asking directly does not increase risk, and often brings relief. If you’re worried about someone, ask plainly.'],
       mix: ['depression', 'bipolar', 'bpd'],
       pro: 'Crisis lines (988 in the US and Canada, 116 123 Samaritans in the UK and Ireland) are free and anonymous. A doctor, therapist or emergency department can help you stay safe and treat what’s underneath. Treatments such as CBT for suicide prevention and DBT reduce suicide attempts.',
-      diy: ['Tell someone today. Use the emergency brake button at the top of this page.', 'Make the place safer: put distance between you and means (medicines, weapons).', 'Write a safety plan: warning signs, things that help, people to call.', 'Get through the next hour, not the next year.'],
+      diy: ['Tell someone today. Use the “Help now” button at the top of this page.', 'Make the place safer: put distance between you and means (medicines, weapons).', 'Write a safety plan: warning signs, things that help, people to call.', 'Get through the next hour, not the next year.'],
       tools: ['safety_plan', 'tipp', 'ground_54321'],
       see: ['Now. If you have a plan or intent, call your emergency number (911, 999, 112, 000) or a crisis line.'],
       stat: 'In the US, about 5% of adults seriously consider suicide in a given year (SAMHSA NSDUH). It is common, and help works.',
@@ -887,7 +887,7 @@
       myth: ['People who self-harm want attention.', 'Most hide it. It’s a coping strategy, and it can be replaced with safer ones.'],
       mix: ['bpd', 'depression', 'cptsd'],
       pro: 'DBT and other therapies reduce self-harm. A GP can treat wounds and connect you to help.',
-      diy: ['Use the emergency brake and talk to someone.', 'Delay: 15 minutes, then reassess.', 'Intense safe sensations (ice, cold shower) can replace the urge.'],
+      diy: ['Press “Help now” and talk to someone.', 'Delay: 15 minutes, then reassess.', 'Intense safe sensations (ice, cold shower) can replace the urge.'],
       tools: ['tipp', 'urge_surf', 'safety_plan'],
       see: ['Today: talk to a doctor or crisis line', 'Any wound that needs medical care (now)'],
       stat: 'About 1 in 5 young people report self-harm at some point (Gillies et al., 2018).',
@@ -1438,7 +1438,7 @@
       { n: 0, title: 'Before anything else: know where the brake is',
         why: 'Things can change while you wait. The JED Foundation’s first two tips for the wait are exactly these: know what to do if you need help right away, and write a safety plan with coping strategies and people you can turn to. If you need help sooner, don’t wait for the appointment.',
         steps: [
-          { kind: 'brake', line: 'Open the Emergency brake once now, so you know where the crisis lines are. It sits at the top of every page.' },
+          { kind: 'brake', line: 'Open “Help now” once now, so you know where the crisis lines are. It sits at the top of every page.' },
           { kind: 'tool', id: 'safety_plan', line: 'Write a safety plan on a calm day: warning signs, things that help, people to call.' },
           { kind: 'glovebox', line: 'Turn your plan into a Glovebox card: a picture for your lock screen, made on your phone.' }
         ] },

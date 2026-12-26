@@ -98,6 +98,7 @@ def get_garage():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_gauge(values, day=None):
     """Upsert one day's reading. values: {mood, energy, sleep, stress, focus, note}; day = the browser's date."""
     me = C.require_user()
@@ -156,6 +157,7 @@ def _add_scan(me, res):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_scan(result):
     """Save one check result to the logbook (only when the member presses Save)."""
     me = C.require_user()
@@ -168,6 +170,7 @@ def save_scan(result):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def import_scans(results):
     """Move results kept in this browser into the logbook. Skips duplicates and anything malformed."""
     me = C.require_user()
@@ -203,11 +206,13 @@ def _plan_add(me, kind, ref):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_add(kind, ref):
     return _plan_add(C.require_user(), kind, ref)
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_add_many(kind, refs):
     """Several items at once (the waiting-room route's tools). Items already in the plan are left as they are."""
     me = C.require_user()
@@ -274,14 +279,19 @@ def journal_add(tool, data):
     return C.ok(entry=journal_dict(r))
 
 
-@anvil.server.callable(require_user=True)
-def get_safety_plan():
-    """The signed-in member's newest saved safety plan, for the Emergency brake (never anyone else's), or None."""
-    me = C.require_user()
+def newest_safety_plan(me):
+    if me is None:
+        return None
     for r in app_tables.journal.search(tables.order_by("created", ascending=False), user=me, tool="safety_plan"):
         if not r["is_demo"]:
-            return C.ok(plan=journal_dict(r))
-    return C.ok(plan=None)
+            return journal_dict(r)
+    return None
+
+
+@anvil.server.callable(require_user=True)
+def get_safety_plan():
+    """The signed-in member's newest saved safety plan (never anyone else's), or None."""
+    return C.ok(plan=newest_safety_plan(C.require_user()))
 
 
 @anvil.server.callable(require_user=True)

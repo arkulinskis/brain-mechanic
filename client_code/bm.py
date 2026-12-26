@@ -141,6 +141,32 @@ def cards(kind, ids):
     return [card(kind, b[i]) for i in (ids or []) if i in b]
 
 
+def rows(kind, ids):
+    """Quiet link rows (Items.Row) for a list of ids: the name, and one honest word about it."""
+    b, out = by_id(kind), []
+    for i in ids or []:
+        o = b.get(i)
+        if o:
+            sub = meta()["STATUS"].get(o.get("st"), [""])[0] if kind == "conditions" else o.get("time") or ""
+            out.append({"href": href(kind, i), "title": o.get("n") or "", "sub": sub})
+    return out
+
+
+# What a person typed into "What's the noise?": in memory only, never in the address or in storage.
+def ask(words):
+    _c["asked"] = str(words or "")[:200]
+
+
+def asked():
+    return _c.get("asked") or ""
+
+
+def open_search(words):
+    from . import router
+    ask(words)
+    router.go("manual", "find") if words else router.go("manual")
+
+
 def chip(kind, o):
     """A small link chip (Items.Chip): code + name."""
     code = o.get("code") if kind == "conditions" else "FS" if kind == "patterns" else ""
@@ -158,52 +184,34 @@ def lis(texts, bold=None):
     return out
 
 
-# ---------------------------------------------------------------- results kept in this browser (guests and members)
+# ---------------------------------------------------------------- what this browser keeps (theme/assets/bm-quiet.js decides where)
+# Only until the tab closes, unless the person said "keep it on this device" (Components.KeepLine, #private).
+def store(key, default=None):
+    """A value under brainmechanic.<key> (JSON), like the JavaScript UI.store."""
+    raw = str(window.BM.stored(key) or "")
+    return json.loads(raw) if raw else default
+
+
+def store_set(key, value):
+    window.BM.storeSet(key, json.dumps(value))
+
+
+def forget(key):
+    window.BM.storeDel(key)
+
+
 def local_results():
-    try:
-        raw = window.localStorage.getItem("brainmechanic.results")
-        return json.loads(raw) if raw else []
-    except Exception:
-        return []
-
-
-def _save_local(rows):
-    try:
-        window.localStorage.setItem("brainmechanic.results", json.dumps(rows[:40]))
-    except Exception:
-        pass
+    rows = store("results", [])
+    return rows if isinstance(rows, list) else []
 
 
 def add_local(r):
     rows = [x for x in local_results() if x.get("id") != r["id"]]
-    _save_local([r] + rows)
+    store_set("results", ([r] + rows)[:40])
 
 
 def clear_local():
-    _save_local([])
-
-
-def store(key, default=None):
-    """A value this browser keeps under brainmechanic.<key> (JSON), like the JavaScript UI.store."""
-    try:
-        raw = window.localStorage.getItem("brainmechanic." + key)
-        return json.loads(raw) if raw else default
-    except Exception:
-        return default
-
-
-def store_set(key, value):
-    try:
-        window.localStorage.setItem("brainmechanic." + key, json.dumps(value))
-    except Exception:
-        pass
-
-
-def forget(key):
-    try:
-        window.localStorage.removeItem("brainmechanic." + key)
-    except Exception:
-        pass
+    forget("results")
 
 
 def iso_now():
@@ -331,7 +339,7 @@ def spark_label(scan_name, m):
 def glovebox(rows, title="My safety plan"):
     """rows = [[label, text], ...] (filled-in safety-plan boxes). Draws the lock-screen picture and downloads it.
     Nothing leaves the browser. Returns True when the download started."""
-    footer = ["In danger? Call your local emergency number", "findahelpline.com · free helplines in over 130 countries"]
+    footer = ["In danger? Call your local emergency number", "findahelpline.com · free helplines in more than 175 countries"]
     try:
         return bool(window.BM.gloveboxCard(title, json.dumps(rows), json.dumps(footer)))
     except Exception:
@@ -363,9 +371,23 @@ def alert(*a, **k):
 
 
 def crisis():
-    """The Emergency brake: crisis lines, in a dialog."""
-    from .Dialogs.Crisis import Crisis
-    anvil.alert(Crisis(), buttons=[], role="app-dialog", large=True)
+    """Open "Help now" (theme/assets/bm-help.js). It needs nothing from Anvil or the server."""
+    window.BMHelp.open()
+
+
+def _help_extra():
+    """What "Help now" adds after its numbers are on the screen: a member's own newest safety plan, and later dates on
+    which the owner checked a line. JSON text; "{}" when there is nothing or the server can't be reached."""
+    try:
+        r = anvil.server.call_s("help_extra")
+        out = {"dates": r.get("dates") or {}}
+        plan = r.get("plan")
+        if plan:
+            out["plan"] = safety_rows(plan.get("data") or {})
+            out["saved"] = fmt_date(plan.get("created"))
+        return json.dumps(out)
+    except Exception:
+        return "{}"
 
 
 def add_to_plan(kind, ref):
@@ -412,3 +434,4 @@ def install_host():
     h.confirm = _host_confirm
     h.me = _host_me
     h.askAccount = ask_account
+    window.BMHelp.host.extra = _help_extra

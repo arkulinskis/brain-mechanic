@@ -1,22 +1,15 @@
 <anvil-form layout="Brain_Mechanic.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap">
-      <div class="ui-page-head"><div><h1>Diagnostic checks</h1>
-        <p class="muted">Two to five minutes each. Answers are scored in your browser; nothing is sent anywhere unless you save it to your logbook.</p></div></div>
-      <nav class="ui-tabs dg-tabs"><a href="#diagnose"><i class="ic ic-brake"></i>Warning lights</a><a href="#diagnose/scans" class="on"><i class="ic ic-scan"></i>Diagnostic checks <anvil-component type="Label" name="scans_count" prop:role='["count"]'></anvil-component></a></nav>
-      <anvil-component type="Brain_Mechanic.Components.Note" name="note"></anvil-component>
-      <section class="dg-groups" anvil:name="recent_sec"><h2>On this device</h2>
-        <anvil-component type="Label" name="recent_text" prop:role='["dg-p"]'></anvil-component>
-        <anvil-component type="RepeatingPanel" name="recent_panel" prop:item_template="Brain_Mechanic.Items.Recent" prop:role='["dg-recent"]'></anvil-component>
-        <div class="dg-recheck" anvil:name="recheck_box"><h3><i class="ic ic-refresh"></i>Your re-checks</h3>
-          <anvil-component type="RepeatingPanel" name="recheck_panel" prop:item_template="Brain_Mechanic.Items.Chip" prop:role='["bm-links"]'></anvil-component>
-          <p class="fine-print">Mood and anxiety checks ask about the last two weeks, so every 14 days is enough; others monthly. A change in score isn’t a diagnosis.</p></div>
-        <p class="dg-wo"><a class="ui-btn sm brass" href="#workorder"><i class="ic ic-clipboard"></i>Make a work order</a></p>
-      </section>
-      <section class="dg-groups"><h2>Popular in the waiting room</h2><p>The checks people run most this month (anonymous counts).</p>
-        <div class="dg-top"><anvil-component type="RepeatingPanel" name="top_panel" prop:item_template="Brain_Mechanic.Items.Chip" prop:role='["contents"]'></anvil-component><anvil-component type="Label" name="top_total" prop:role='["fine-print", "dg-total"]'></anvil-component></div>
-      </section>
-      <anvil-component type="RepeatingPanel" name="groups_panel" prop:item_template="Brain_Mechanic.Items.Group" prop:role='["dg-kinds"]'></anvil-component>
+    <div class="bmq-page">
+      <a class="bmq-back" href="#diagnose">Warning lights</a>
+      <h1>Take a check</h1>
+      <p class="bmq-lead">These five are questionnaires that doctors use, word for word. They are scored here, on your device.</p>
+      <anvil-component type="RepeatingPanel" name="main_panel" prop:item_template="Brain_Mechanic.Items.Row" prop:role='["bmq-rows"]'></anvil-component>
+      <div class="bmq-sec"><anvil-component type="RepeatingPanel" name="folds_panel" prop:item_template="Brain_Mechanic.Items.Fold" prop:role='["contents"]'></anvil-component></div>
+      <div class="bmq-sec" anvil:name="mine_sec"><h2>Your last results</h2>
+        <anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="Brain_Mechanic.Items.Row" prop:role='["bmq-rows"]'></anvil-component>
+        <anvil-component type="Brain_Mechanic.Components.KeepLine" name="keep_line"></anvil-component></div>
+      <p class="bmq-soft bmq-sec">A check is never a diagnosis.</p>
     </div>
   </anvil-block>
 </anvil-form>

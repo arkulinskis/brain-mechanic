@@ -5,23 +5,22 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import ShellTemplate
-from ... import auth, bm, router, state
+from ... import auth, router, state
 
 THEMES = ["auto", "light", "dark"]
 
 
 class Shell(ShellTemplate):
-    """The frame around every page: header (the menu is public: the manual needs no account), the disclaimer plaque
-    with the red Emergency brake, the account menu, the footer, and the phone tab bar (four pages + More) for
-    everyone. Pages use it with <anvil-form layout="Brain_Mechanic.Layouts.Shell">.
+    """The frame around every page: header (the menu is public: the manual needs no account), one line that says
+    nobody here is a doctor, the account menu, the footer, and the phone tab bar (four pages + More) for everyone.
+    The "Help now" button is not here: theme/assets/bm-help.js draws it, so it works before and without Anvil. Pages use it with <anvil-form layout="Brain_Mechanic.Layouts.Shell">.
 
     Anvil keeps ONE Shell while pages come and go, so everything that depends on who is signed in or which page is
     open is drawn in refresh(), which router.show() calls after every page change. Never only in __init__."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
-        self.copyright_label.text = ("© %d Brain Mechanic · Facts checked against the sources named on each page, "
-                                     "November 2026." % datetime.date.today().year)
+        self.copyright_label.text = "© %d Brain Mechanic" % datetime.date.today().year
         self._outside = anvil.js.report_exceptions(self._close_menu_outside)
         self._keys = anvil.js.report_exceptions(self._key)
         self.refresh("")
@@ -43,7 +42,7 @@ class Shell(ShellTemplate):
         self.nav_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon, _ in nav]
         tabs = router.TABS_MEMBER if me else router.TABS_GUEST
         self.tab_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon, _ in nav if p in tabs]
-        self.sheet_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon, _ in nav if p not in tabs]
+        self.sheet_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon, _ in nav + router.SHEET if p not in tabs]
         self.more_button.classes["on"] = page not in tabs and page != "landing"
         self.sheet_profile.visible = bool(me)
         self.sheet_admin.visible = bool(me and me.get("is_admin"))
@@ -97,9 +96,9 @@ class Shell(ShellTemplate):
             a.classes["on"] = name == t
             b.classes["on"] = name == t
 
-    def brake_click(self, event):
-        self.sheet.visible = False
-        bm.crisis()
+    def feedback_link(self, event):
+        event.preventDefault()
+        self.feedback_click(event)
 
     def feedback_click(self, event):
         self.menu.visible = False

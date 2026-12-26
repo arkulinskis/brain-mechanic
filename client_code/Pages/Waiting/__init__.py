@@ -51,7 +51,7 @@ class Waiting(WaitingTemplate):
              "done": False, "status": "", "status_cls": "", "title": ""}
         scans, tools = bm.by_id("scans"), bm.by_id("tools")
         if kind == "brake":
-            d["title"] = "Find the Emergency brake"
+            d["title"] = "Find the help button"
         elif kind == "tool":
             t = tools.get(ident)
             if not t:

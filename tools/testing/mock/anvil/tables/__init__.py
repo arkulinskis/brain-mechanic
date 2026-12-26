@@ -234,5 +234,9 @@ def in_transaction(f=None, relaxed=False):
     return f
 
 
+class TransactionConflict(Exception):
+    """Raised by the real database when two transactions touch the same rows."""
+
+
 batch_update = _Tx()
 batch_delete = _Tx()

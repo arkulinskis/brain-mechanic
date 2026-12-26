@@ -204,6 +204,68 @@ db_schema:
     indexes: []
     server: full
     title: Journal
+  page_reviews:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: page
+      type: string
+    - admin_ui:
+        order: 1
+        width: 200
+      name: lang
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: version
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: reviewer_name
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: profession
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: licence_no
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: licence_body
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: reviewed_on
+      type: date
+    - admin_ui:
+        order: 8
+        width: 200
+      name: withdrawn
+      type: bool
+    - admin_ui:
+        order: 9
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 10
+        width: 200
+      name: entered_by
+      target: users
+      type: link_single
+    indexes: []
+    server: full
+    title: Page reviews
   plan:
     client: none
     columns:
@@ -251,6 +313,47 @@ db_schema:
     indexes: []
     server: full
     title: Plan
+  reader_notes:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: page
+      type: string
+    - admin_ui:
+        order: 1
+        width: 200
+      name: lang
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: kind
+      type: bool
+    - admin_ui:
+        order: 3
+        width: 200
+      name: clear
+      type: bool
+    - admin_ui:
+        order: 4
+        width: 200
+      name: line
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Reader notes
   scan_counts:
     client: none
     columns:
@@ -432,6 +535,7 @@ metadata:
 name: Brain Mechanic
 native_deps:
   head_html: |
+    <script src="_/theme/bm-help.js?v=9c628f9164"></script>
     <script src="_/theme/legal-kit.js?v=03cd8f8298"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/brainmechanic.json and run seo.py, not here) -->
     <link rel="canonical" href="https://brainmechanic.arkvital.com/">
@@ -469,10 +573,7 @@ native_deps:
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ecdfc6">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- design-ok: overused-font (Fraunces is the app's identity; the facelift keeps its fonts) -->
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link id="ui-favicon" rel="icon" type="image/svg+xml" href="_/theme/icon.svg?v=a055d2c46e">
     <link rel="apple-touch-icon" href="_/theme/icon-180.png?v=56b528a564">
     <script>
@@ -489,15 +590,26 @@ native_deps:
     })();
     </script>
 
-    <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
-    <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="kb84jdb" data-button="false" data-label="Submit feedback" async></script>
+    <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads from Prepsto before a click. Codes: APP_MAKER/prepsto-links.json -->
+    <script>window.bmFeedback = function () {
+      if (window.Prepsto) return Prepsto.open();
+      var s = document.createElement('script'); s.src = 'https://prepsto.com/_/theme/widget.js';
+      s.setAttribute('data-prepsto', 'kb84jdb'); s.setAttribute('data-button', 'false'); s.setAttribute('data-label', 'Submit feedback');
+      s.onload = function () { Prepsto.open(); }; s.onerror = function () { window.open('https://prepsto.com/#f/kb84jdb', '_blank', 'noopener'); };
+      document.head.appendChild(s);
+    };</script>
     <link rel="stylesheet" href="_/theme/icons.css?v=079145a98a">
-    <link rel="stylesheet" href="_/theme/app.css?v=653b59359e">
+    <link rel="stylesheet" href="_/theme/app.css?v=da4164c0a1">
     <script src="_/theme/app-kit.js?v=3a7ee8c216"></script>
-    <script src="_/theme/bm-data.js?v=21c2ce1594"></script>
-    <script src="_/theme/bm-engine.js?v=8a0f6a8b6d"></script>
+    <script src="_/theme/bm-data.js?v=fedc10ecfc"></script>
+    <script src="_/theme/bm-engine.js?v=a1be027857"></script>
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <link rel="stylesheet" href="_/theme/bm-quiet.css?v=ed848fed3a">
+    <script src="_/theme/bm-quiet.js?v=a4864e7f15"></script>
+    <script src="_/theme/bm-read.js?v=42346b1d16"></script>
     <script src="_/theme/nd-stage.js?v=e8e42a9000" defer></script>
+    <script src="_/theme/bm-nd.js?v=0d09d77676" defer></script>
+    <noscript><p style="font:18px/1.6 Georgia,serif;padding:16px"><b>Help now.</b> In danger, call your emergency number (911 in Canada and the US, 999 in the UK, 112 in Europe, 000 in Australia, 111 in New Zealand). Canada and US: call or text <a href="tel:988">988</a>. Québec: <a href="tel:18662773553">1 866 277-3553</a>. UK and Ireland: <a href="tel:116123">116 123</a>. Everywhere else: <a href="https://findahelpline.com">findahelpline.com</a>.</p></noscript>
 package_name: Brain_Mechanic
 runtime_options:
   client_version: '3'

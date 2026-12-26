@@ -133,12 +133,8 @@ assert M["DemoData"].state() == "loaded", "demo loads on first visit"
 assert st["top"][0]["scan_id"] == "phq9" and st["month_total"] > 1000, st
 assert len(T.users.search(is_demo=True)) == 3 and len(T.gauges.search(is_demo=True)) > 60
 ok(call("count_scan", "adhd"))
-bad(call("count_scan", "nope"))
-assert T.scan_counts.get(scan_id="adhd", is_demo=False)["n"] == 1
-ok(call("count_scan", "asrs"))  # the ADHD screener (ASRS v1.1) is a known check
-for i in range(40):
-    call("count_scan", "gad7")
-assert T.scan_counts.get(scan_id="gad7", is_demo=False)["n"] <= 30, "count_scan is rate-limited"
+assert T.scan_counts.get(scan_id="adhd", is_demo=False) is None, "nothing is stored when someone finishes a check"
+T.scan_counts.add_row(scan_id="adhd", month=now.strftime("%Y-%m"), n=1, is_demo=False)  # a tally from before 2026-12-26
 
 # ---------------------------------------------------------------------------------- the Garage (private logbook)
 for fn, args in [("get_garage", ()), ("save_gauge", ({"mood": 5},)), ("save_scan", ({},)), ("plan_add", ("tool", "pomodoro")),
@@ -227,6 +223,53 @@ ok(call("demo_load"))
 ok(call("demo_load"))
 assert len(T.users.search(is_demo=True)) == 3, "reloading replaces the demo instead of doubling it"
 
+# ---------------------------------------------------------------------------------- reviews, readers, help lines, erase
+as_user(None)
+assert call("page_reviews") == [] and call("my_storage") is None
+for i, (page, kind, clear) in enumerate([("manual/depression", True, True), ("manual/depression", False, True), ("#x", True, True), ("help", "yes", True)]):
+    r = call("reader_note", page, "en", kind, clear, "Too long  a page " * 60)
+    (ok if i < 2 else bad)(r)
+ok(call("reader_line", "A line of my own"))
+bad(call("reader_line", "A second line"))
+assert any(r["line"] == "A line of my own" for r in T.reader_notes.search())
+row = T.reader_notes.search()[0]
+assert len(row["line"]) <= 300 and set(dict(row)) == {"page", "lang", "kind", "clear", "line", "status", "created"}, "nothing about the person"
+for fn, args in [("admin_reviews", ()), ("review_add", ({},)), ("review_withdraw", ("x",)), ("admin_reader_notes", ()), ("reader_note_status", ("x", "read")),
+                 ("help_line_checked", ("us988",)), ("erase_everything", ())]:
+    assert denied(fn, *args), fn + " needs sign-in"
+as_user(ana)
+for fn, args in [("admin_reviews", ()), ("review_add", ({},)), ("admin_reader_notes", ()), ("help_line_checked", ("us988",))]:
+    assert denied(fn, *args), fn + " needs an admin"
+as_user(admin)
+rev = {"page": "manual/depression", "lang": "en", "version": "abc", "name": "Test Person", "profession": "Psychologist", "licence": "12345",
+       "body": "Test Order", "on": now.date().isoformat(), "confirmed": True}
+for k in ("name", "licence", "body", "on", "confirmed", "version"):
+    bad(call("review_add", {a: b for a, b in rev.items() if a != k}), k + " is required")
+bad(call("review_add", dict(rev, on="2999-01-01")))
+rid = ok(call("review_add", rev))["review"]["id"]
+assert call("page_reviews")[0]["licence"] == "12345"
+ok(call("review_withdraw", rid))
+assert call("page_reviews") == [] and len(call("admin_reviews")) == 1
+d = call("admin_reader_notes")
+assert d["new"] == 2 and d["pages"][0]["n"] == 2
+ok(call("reader_note_status", d["rows"][0]["id"], "done"))
+ok(call("reader_note_status", d["rows"][1]["id"], "delete"))
+assert len(call("admin_reader_notes")["rows"]) == 1
+bad(call("help_line_checked", "../x"))
+ok(call("help_line_checked", "us988"))
+as_user(None)
+assert call("help_extra")["dates"]["us988"] == now.date().isoformat() and call("help_extra")["plan"] is None
+as_user(bob)
+ok(call("journal_add", "safety_plan", {"signs": "Bob's own words"}))
+ok(call("save_gauge", {"mood": 4}))
+assert call("help_extra")["plan"]["data"]["signs"] == "Bob's own words"
+before = {n: len(getattr(T, n).search()) for n in ("gauges", "scans", "plan", "journal", "feedback")}
+mine = call("my_storage")
+assert mine["journal"] == 1 and mine["gauges"] == 1
+ok(call("erase_everything"))
+assert not any(call("my_storage").values()) and call("help_extra")["plan"] is None and call("get_me")["email"] == "bob@example.com"
+assert len(T.gauges.search()) == before["gauges"] - 1, "only the person's own rows go"
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -242,7 +285,7 @@ assert "email" in r["tables"]["users"] and "mood" in r["tables"]["gauges"] and r
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "count_scan", "shop_stats"}
+PUBLIC = {"page_reviews", "reader_line", "reader_note", "help_extra", "my_storage", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "count_scan", "shop_stats"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

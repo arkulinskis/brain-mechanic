@@ -374,10 +374,8 @@ def log_client_error(kind=None, message=None, traceback=None, page=None):
     if len(recent) >= PER_SESSION_LIMIT:
         return False
     session["error_reports"] = recent + [stamp.isoformat()]
-    try:
-        user = anvil.users.get_user()
-    except Exception:
-        user = None
+    user = None  # Brain Mechanic: an error report never says who had it, or which entry or search was open
+    page = "/".join(str(page or "").split("/")[:2])
     t.add_row(when=stamp, source="browser", kind=_clip(kind, 80) or "Error", message=_clip(message, 1000),
               traceback=_clip(traceback, 4000), page=_clip(page, 300), session=_session_tag(), user=user)
     if random.random() < 0.05:

@@ -12,6 +12,7 @@ import datetime as dt
 import math
 import random
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -58,6 +59,13 @@ def state():
 
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
+    if state() == "never":
+        _first_load()
+
+
+@tables.in_transaction
+def _first_load():
+    """Checks again inside the transaction, so two first visits at once don't load the examples twice."""
     if state() == "never":
         load()
 

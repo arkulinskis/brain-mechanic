@@ -118,8 +118,8 @@ as_user(admin)
 rep = call("admin_status_report", 5)
 e = rep["errors"]
 assert e["last_24h"] == e["stored"] == AppStatus.PER_SESSION_LIMIT + 1 and len(e["recent"]) == 5
-assert e["users_with_errors_7d"] == 1 and e["top_7d"][0]["kind"] == "Spam"
-assert any(r["user"] == "ana2@example.com" for r in call("admin_status_report", 200)["errors"]["recent"])
+assert e["users_with_errors_7d"] == 0 and e["top_7d"][0]["kind"] == "Spam"
+assert not any(r["user"] == "ana2@example.com" for r in call("admin_status_report", 200)["errors"]["recent"]), "browser error reports never name the person"
 
 # ---- the web address: admins only
 endpoint = anvil.server.ENDPOINTS["/admin/status"]

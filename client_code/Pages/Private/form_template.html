@@ -1,0 +1,27 @@
+<anvil-form layout="Brain_Mechanic.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="bmq-page">
+      <h1>Private by design</h1>
+      <p class="bmq-lead">No account needed. Nothing is kept unless you ask.</p>
+      <p><anvil-component type="Label" name="now_here"></anvil-component></p>
+      <p><anvil-component type="Label" name="now_there"></anvil-component></p>
+      <div class="bmq-next"><anvil-component type="Button" name="erase_button" prop:text="Erase everything" prop:role='["btn", "btn-danger"]'></anvil-component><anvil-component type="Label" name="done" prop:role='["bmq-soft"]'></anvil-component></div>
+      <anvil-component type="CheckBox" name="keep_box" prop:text="Keep what I enter on this device after I close the tab" prop:role='["bmq-check"]'></anvil-component>
+      <div class="bmq-sec">
+        <details class="bmq-fold"><summary>Without an account</summary><div class="bmq-in">
+          <p>Checks are scored inside your browser. Your answers, the lights you tick and your appointment page stay in this tab and go away when you close it. If you choose to keep them, they stay on this device only.</p>
+          <p>We never send which check you ran, what you searched for or which page you read. If something breaks, an error report tells us what broke and on which kind of page, not who you are.</p></div></details>
+        <details class="bmq-fold"><summary>With an account</summary><div class="bmq-in">
+          <p>The server holds your email address, your name, when you joined and last came by, and only the results, readings, worksheets and plan items you press Save on. Only you can open them. Our admin pages show totals, never what you wrote.</p>
+          <p>You can download all of it in your Garage.</p></div></details>
+        <details class="bmq-fold"><summary>What else is there</summary><div class="bmq-in">
+          <p>A cookie that keeps the app connected, and one that keeps you signed in if you have an account. The light or dark setting stays on this device.</p>
+          <p>“Was this page kind and clear?” stores your two answers and your line, without a name.</p>
+          <p>The videos load from YouTube and the feedback panel from Prepsto, only when you press them. The host, Anvil, handles the technical traffic like any web host.</p>
+          <p>If you share this device, use a private window, or erase when you’re done.</p></div></details>
+      </div>
+      <p class="bmq-soft" anvil:name="foot_line">Have an account? <a href="#auth">Sign in</a> first, then erase both in one go.</p>
+      <p class="bmq-soft"><button type="button" class="bmq-textlink" data-lk-open="overview">The full privacy policy</button></p>
+    </div>
+  </anvil-block>
+</anvil-form>

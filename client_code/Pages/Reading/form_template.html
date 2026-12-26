@@ -1,0 +1,21 @@
+<anvil-form layout="Brain_Mechanic.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="bmq-page">
+      <p class="bmq-soft" anvil:name="fr_note"><anvil-component type="Label" name="fr_note_text"></anvil-component> <a href="#landing" lang="en" anvil:name="other_lang">English</a></p>
+      <a class="bmq-back" href="#manual" anvil:name="back_link"><anvil-component type="Label" name="back_text"></anvil-component></a>
+      <anvil-component type="Label" name="title" prop:role='["bmq-h1"]'></anvil-component>
+      <anvil-component type="Label" name="lead" prop:role='["bmq-lead"]'></anvil-component>
+      <div anvil:name="lines_part"><anvil-component type="Brain_Mechanic.Components.HelpLines" name="lines"></anvil-component></div>
+      <div anvil:name="signs_part"><anvil-component type="Label" name="signs_cap" prop:role='["bmq-h2"]'></anvil-component><anvil-component type="RepeatingPanel" name="signs_panel" prop:item_template="Brain_Mechanic.Items.Li" prop:role='["bmq-list"]'></anvil-component></div>
+      <div class="bmq-next" anvil:name="next_part"><a class="ui-btn primary" anvil:name="next_link" href="#fr"><anvil-component type="Label" name="next_text"></anvil-component></a></div>
+      <div anvil:name="pair_part">
+        <div class="bmq-pairhead"><anvil-component type="Label" name="pair_a"></anvil-component><anvil-component type="Label" name="pair_b"></anvil-component></div>
+        <anvil-component type="RepeatingPanel" name="pairs_panel" prop:item_template="Brain_Mechanic.Items.PairRow" prop:role='["bmq-pairs"]'></anvil-component>
+        <anvil-component type="Label" name="tell" prop:role='["bmq-tell"]'></anvil-component>
+      </div>
+      <anvil-component type="RepeatingPanel" name="folds_panel" prop:item_template="Brain_Mechanic.Items.Fold" prop:role='["contents"]'></anvil-component>
+      <div class="bmq-sec"><anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="Brain_Mechanic.Items.Row" prop:role='["bmq-rows"]'></anvil-component></div>
+      <anvil-component type="Brain_Mechanic.Components.PageFoot" name="foot"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

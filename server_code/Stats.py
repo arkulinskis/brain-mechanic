@@ -1,11 +1,10 @@
-"""Anonymous counts: how often each check is run, per month. No answers, no scores, no user: just a tally,
-so the Diagnose page can show what's popular in the waiting room and admins can see usage."""
+"""The old anonymous tally of how often each check was run. Nothing is added to it any more (see count_scan);
+admins can still read the old numbers."""
 import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
 from . import DemoData
-from .Logbook import SCAN_IDS
 
 
 def _month():
@@ -14,18 +13,9 @@ def _month():
 
 @anvil.server.callable
 def count_scan(scan_id):
-    """Add one to this month's tally for a check (called when anyone finishes one)."""
-    if scan_id not in SCAN_IDS:
-        return C.fail("Unknown check.")
-    if C.rate_limited("count_scan", 30, 3600):
-        return C.ok(counted=False)
-    month = _month()
-    r = app_tables.scan_counts.get(scan_id=scan_id, month=month, is_demo=False)
-    if r is None:
-        app_tables.scan_counts.add_row(scan_id=scan_id, month=month, n=1, is_demo=False)
-    else:
-        r["n"] = (r["n"] or 0) + 1
-    return C.ok(counted=True)
+    """Counts nothing any more: the app stores nothing about a check unless the person asks (2026-12-26).
+    Kept so a browser with the older page open doesn't get an error."""
+    return C.ok(counted=False)
 
 
 def tallies(month=None):

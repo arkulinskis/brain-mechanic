@@ -135,10 +135,7 @@ def ago(iso):
 
 def feedback():
     """Open the Prepsto feedback panel (the app's only feedback channel)."""
-    if window.get("Prepsto") and window.Prepsto.open:
-        window.Prepsto.open()
-    else:
-        window.open("https://prepsto.com/#f/kb84jdb", "_blank", "noopener")
+    window.bmFeedback()  # in the page's head (anvil.yaml); nothing loads from Prepsto before this
 
 
 # ---------------------------------------------------------------- accessibility (WCAG AA)

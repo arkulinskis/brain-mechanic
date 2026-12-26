@@ -1,24 +1,15 @@
 <anvil-form layout="Brain_Mechanic.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap">
-      <div class="mn-top">
-        <div><h1>The repair manual: what’s that noise?</h1>
-          <anvil-component type="Label" name="count_text" prop:role='["lead-muted"]'></anvil-component></div>
-        <label class="bm-search"><i class="ic ic-search"></i><anvil-component type="TextBox" name="q_box" prop:placeholder="e.g. can’t focus, my dad yells, panic at night"></anvil-component></label>
-        <anvil-component type="FlowPanel" name="chips_box" prop:role='["bm-chips"]' prop:spacing="none">
-          <anvil-component type="Button" name="all_chip" prop:text="All systems" prop:role='["bm-chip"]'></anvil-component>
-        </anvil-component>
-        <div class="mn-legend"><span>Labels:</span><anvil-component type="RepeatingPanel" name="legend_panel" prop:item_template="Brain_Mechanic.Items.Badge" prop:role='["contents"]'></anvil-component><span>Hover a label for what it means.</span></div>
-      </div>
-      <div class="lp-try mn-popular" anvil:name="popular_box"><span>People look up:</span><anvil-component type="RepeatingPanel" name="popular_panel" prop:item_template="Brain_Mechanic.Items.Chip" prop:role='["contents"]'></anvil-component></div>
-      <div class="ui-empty mn-none" anvil:name="none_box">
-        <i class="ic ic-search"></i>
-        <anvil-component type="Label" name="none_title" prop:role='["empty-title"]'></anvil-component>
-        <p>Try other words, or tick the warning lights you notice.</p>
-        <a class="ui-btn primary" href="#diagnose">Check warning lights</a>
-      </div>
-      <anvil-component type="RepeatingPanel" name="groups_panel" prop:item_template="Brain_Mechanic.Items.Group" prop:role='["mn-groups"]'></anvil-component>
-      <div class="page-note"><anvil-component type="Brain_Mechanic.Components.Note" name="note"></anvil-component></div>
+    <div class="bmq-page">
+      <h1>The manual</h1>
+      <p class="bmq-lead">Say what’s going on in your own words. Spelling doesn’t matter.</p>
+      <label class="bm-search bmq-search"><anvil-component type="TextBox" name="q_box" prop:placeholder="I can’t switch off at night"></anvil-component></label>
+      <div class="bmq-help" anvil:name="urgent_box"><h2>If this is happening now</h2><p>You can talk to someone today, before you read anything.</p><button type="button" class="bmq-red" anvil:on-dom:click="self.help_click">Help now</button></div>
+      <anvil-component type="Label" name="found" prop:role='["bmq-soft"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="Brain_Mechanic.Items.Row" prop:role='["bmq-rows"]'></anvil-component>
+      <div class="bmq-next" anvil:name="none_box"><a class="ui-btn primary" href="#diagnose">Tick what you notice instead</a></div>
+      <div class="bmq-sec"><anvil-component type="RepeatingPanel" name="folds_panel" prop:item_template="Brain_Mechanic.Items.Fold" prop:role='["contents"]'></anvil-component></div>
+      <div class="bmq-sec bmq-rows"><a class="bmq-row" href="#mixups"><b>Similar but different</b><small>Two things, side by side</small></a></div>
     </div>
   </anvil-block>
 </anvil-form>

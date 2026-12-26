@@ -7,7 +7,7 @@ from ... import bm, state
 class WaitStep(WaitStepTemplate):
     """One step of the waiting-room route: item = {n, kind, title, line, href, go, done, status, status_cls}.
     Check steps tick themselves (done) from results on this device and, for members, the logbook. The brake step
-    opens the Emergency brake straight away."""
+    opens “Help now” straight away."""
 
     def __init__(self, **properties):
         super().__init__(**properties)

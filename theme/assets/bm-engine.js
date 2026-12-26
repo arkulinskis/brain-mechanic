@@ -800,34 +800,6 @@
   };
   BM.spark = function (json) { return BM.sparkSvg(JSON.parse(json)); };
 
-  /* ---------------------------------------------------------------- crisis lines: the visitor's region first */
-  /* From the browser's time zone only (nothing is looked up or sent). Codes match data-region on CrisisBox lines. */
-  var CA_TZ = /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Swift_Current|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Yellowknife|Iqaluit|Inuvik|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Blanc-Sablon|Creston|Fort_Nelson|Nipigon|Thunder_Bay|Rainy_River|Pangnirtung)$/;
-  var US_TZ = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Boise|Detroit|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
-  BM.region = function () {
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (CA_TZ.test(tz) || /^Canada\//.test(tz)) return 'ca';
-    if (US_TZ.test(tz)) return 'us';
-    if (/^Europe\/(London|Dublin|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz)) return 'uk';
-    if (/^Australia\//.test(tz)) return 'au';
-    if (/^(Pacific\/(Auckland|Chatham)|NZ)/.test(tz)) return 'nz';
-    if (tz === 'Europe/Paris') return 'fr';
-    return 'any';
-  };
-  /* Move the line for the visitor's region to the top of root's .bm-lines and mark it. Returns the region code. */
-  BM.regionFirst = function (root) {
-    var r = BM.region();
-    try {
-      var list = root.querySelector('.bm-lines'), el = list && list.querySelector('[data-region="' + r + '"]');
-      if (el) {
-        if (el !== list.firstElementChild) list.insertBefore(el, list.firstElementChild);
-        el.classList.add('here');
-      }
-    } catch (e) {}
-    return r;
-  };
-
   /* ---------------------------------------------------------------- the Glovebox card (safety plan as a lock-screen PNG) */
   /* Drawn on a canvas in this browser and downloaded; nothing is sent anywhere.
      title: heading; rowsJson: [[label, text], ...]; footer: [big line, small line]. Resolves true when downloaded. */
@@ -929,7 +901,7 @@
     while (ctx.measureText(big).width > cw - 60 && bs > 26) { bs -= 2; ctx.font = '700 ' + bs + 'px ' + SANS; }
     ctx.fillText(big, W / 2, fy + 54);
     ctx.fillStyle = '#5a3a26'; ctx.font = '600 34px ' + SANS;
-    ctx.fillText(footer[1] || 'findahelpline.com · free helplines in over 130 countries', W / 2, fy + 108 + 44);
+    ctx.fillText(footer[1] || 'findahelpline.com · free helplines in more than 175 countries', W / 2, fy + 108 + 44);
     ctx.textAlign = 'start';
     return new Promise(function (ok) {
       function save(blob) {

@@ -1,0 +1,24 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  title: Page foot
+  group: Brain Mechanic
+---
+<div class="bmq-end">
+  <p><anvil-component type="Label" name="review"></anvil-component></p>
+  <p anvil:name="sources_box"><anvil-component type="Label" name="sources_cap"></anvil-component><anvil-component type="RepeatingPanel" name="sources_panel" prop:item_template="Brain_Mechanic.Items.Source" prop:role='["contents"]'></anvil-component></p>
+  <details class="bmq-kind">
+    <summary><anvil-component type="Label" name="t_ask"></anvil-component></summary>
+    <p><anvil-component type="Label" name="t_warn"></anvil-component> <button type="button" class="bmq-textlink" anvil:dom-node="help_link" anvil:on-dom:click="self.help_click">Help now</button></p>
+    <div class="bmq-ask" role="group"><span><anvil-component type="Label" name="t_kind"></anvil-component></span>
+      <button type="button" class="bmq-tap" data-what="kind" data-value="1" aria-pressed="false" anvil:dom-node="kind_yes" anvil:on-dom:click="self.tap">Yes</button>
+      <button type="button" class="bmq-tap" data-what="kind" data-value="0" aria-pressed="false" anvil:dom-node="kind_no" anvil:on-dom:click="self.tap">Not quite</button></div>
+    <div class="bmq-ask" role="group"><span><anvil-component type="Label" name="t_clear"></anvil-component></span>
+      <button type="button" class="bmq-tap" data-what="clear" data-value="1" aria-pressed="false" anvil:dom-node="clear_yes" anvil:on-dom:click="self.tap">Yes</button>
+      <button type="button" class="bmq-tap" data-what="clear" data-value="0" aria-pressed="false" anvil:dom-node="clear_no" anvil:on-dom:click="self.tap">Not quite</button></div>
+    <p><anvil-component type="Label" name="thanks"></anvil-component></p>
+    <div class="bmq-ask" anvil:name="line_part"><anvil-component type="TextBox" name="line_box"></anvil-component><anvil-component type="Button" name="send_button" prop:text="Add the line" prop:role='["btn", "btn-sm"]'></anvil-component></div>
+  </details>
+  <anvil-component type="Timer" name="review_timer" prop:interval="0"></anvil-component>
+</div>

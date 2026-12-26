@@ -1,92 +1,28 @@
 <anvil-form layout="Brain_Mechanic.Layouts.Shell">
   <anvil-block slot="content">
-  <div class="lpc-root">
-    <section class="lp-hero lpc-hero"><div class="ui-wrap"><div class="lpc-paper">
-      <span class="lpc-clip" aria-hidden="true"></span>
-      <p class="lpc-docline" aria-hidden="true"><span>Owner’s manual · the human mind</span><span>Page 1</span></p>
-      <h1>Pull up a chair. Let’s look <em>under the hood.</em></h1>
-      <p class="lp-lead">A repair manual for the human mind. Look up what you’re going through, see which warning lights are on, find out what your upbringing installed, and leave with tools to try and a work order for a real professional.</p>
-      <div class="lp-ask"><div class="lp-ask-row">
-        <label class="bm-search"><i class="ic ic-search"></i><anvil-component type="TextBox" name="ask_box" prop:placeholder="What’s the noise? Describe it in your own words"></anvil-component></label>
+  <div class="lpc-root bmq-lp">
+    <section class="bmq-hero">
+      <div class="bmq-ask-card">
+        <h1>What’s the noise?</h1>
+        <p class="bmq-lead">Say it in your own words. The manual finds the page. Free, and no account needed.</p>
+        <label class="bm-search"><anvil-component type="TextBox" name="ask_box" prop:placeholder="I can’t switch off at night"></anvil-component></label>
         <anvil-component type="Button" name="ask_button" prop:text="Look it up" prop:role='["btn", "btn-primary"]'></anvil-component>
-      </div></div>
-      <div class="lp-try"><span>Try:</span><anvil-component type="RepeatingPanel" name="try_panel" prop:item_template="Brain_Mechanic.Items.Chip" prop:role='["contents"]'></anvil-component></div>
-      <div class="lp-cta">
-        <a class="ui-btn primary lg" href="#diagnose"><i class="ic ic-scan"></i>Run a free diagnostic</a>
-        <a class="ui-btn lg" href="#garage" anvil:name="garage_cta">Open my garage</a>
-        <a class="ui-btn lg" href="#auth/signup" anvil:name="signup_cta">Keep a logbook</a>
       </div>
-      <div class="lp-proof">
-        <span><i class="ic ic-check"></i><anvil-component type="Label" name="proof_conditions"></anvil-component></span>
-        <span><i class="ic ic-check"></i><anvil-component type="Label" name="proof_patterns"></anvil-component></span>
-        <span><i class="ic ic-check"></i><anvil-component type="Label" name="proof_tools"></anvil-component></span>
-        <span><i class="ic ic-check"></i>Free, no account needed</span>
+      <div class="bmq-machine" anvil:dom-node="machine">
+        <div class="bmq-stage nd-stage"><img class="nd-still" src="_/theme/bm-engine-still.webp" alt="A small brass engine on a wooden stand, with a warm lamp" width="852" height="640"></div>
+        <div class="bmq-machine-ui">
+          <p data-e="say" aria-live="off"></p>
+          <label><span class="bmq-sr">Calm the engine</span><input type="range" min="0" max="100" value="25" data-e="slider"></label>
+          <button type="button" data-e="breathe" aria-pressed="false">Breathe with it</button>
+        </div>
       </div>
-    </div>
-    <div class="lpc-instrument">
-      <div class="lpc-bezel">
-        <anvil-component type="Brain_Mechanic.Components.Office" name="office"></anvil-component>
-        <p class="lpc-plate">Brain Mechanic · Repair shop</p>
-      </div>
-    </div>
-    </div></section>
-
-    <section class="lp-section"><div class="ui-wrap"><anvil-component type="Brain_Mechanic.Components.Note" name="glovebox_note" prop:message="Nobody here is a doctor. Brain Mechanic is for fun and self-reflection only and is in no way medical advice. Think of it as the owner’s manual in the glovebox: handy for knowing what a light means, and for knowing when to take the car to a real mechanic."></anvil-component></div></section>
-
-    <section class="lp-section" id="how"><div class="ui-wrap">
-      <div class="lp-head" data-lpc-no="01"><h2>How the shop works</h2><p>The way a good mechanic works: listen to the noise, read the lights, run the diagnostics, then fix what you can and refer the rest.</p></div>
-      <anvil-component type="RepeatingPanel" name="steps_panel" prop:item_template="Brain_Mechanic.Items.Tile" prop:role='["lp-steps"]'></anvil-component>
-    </div></section>
-
-    <section class="lp-section"><div class="ui-wrap">
-      <div class="lp-head" data-lpc-no="02"><h2>What’s under the hood</h2><p>Ten systems, from steering (focus) to factory settings (childhood). Pick one to open its section of the manual.</p></div>
-      <div class="lpc-cabinet"><anvil-component type="RepeatingPanel" name="systems_panel" prop:item_template="Brain_Mechanic.Items.BigLink" prop:role='["lp-systems"]'></anvil-component></div>
-    </div></section>
-
-    <section class="lp-section"><div class="ui-wrap"><div class="lp-factory">
-      <div><h2>Factory settings: your parents installed some of your software</h2>
-        <anvil-component type="Label" name="factory_text" prop:role='["lp-p"]'></anvil-component>
-        <div class="ui-row"><a class="ui-btn primary" href="#scan/factory">Run the Factory Settings check</a><a class="ui-btn" href="#factory">Browse patterns</a></div>
-      </div>
-      <anvil-component type="RepeatingPanel" name="patterns_panel" prop:item_template="Brain_Mechanic.Items.Card" prop:role='["bm-cards"]'></anvil-component>
-    </div></div></section>
-
-    <section class="lp-section" id="pit"><div class="ui-wrap"><div class="lp-pit">
-      <div><h2>The ADHD Pit Lane: a race-car engine with bicycle brakes?</h2>
-        <p class="muted">A whole bay for ADHD: relief when your head is too full, the six-question adult screener, a timer that makes time visible, and an honest look at what helps, from medication to coaching, with the evidence for each.</p>
-        <div class="ui-row"><a class="ui-btn primary" href="#adhd"><i class="ic ic-flag"></i>Enter the Pit Lane</a><a class="ui-btn" href="#scan/asrs">Take the screener</a></div>
-      </div>
-      <anvil-component type="RepeatingPanel" name="pit_panel" prop:item_template="Brain_Mechanic.Items.Card" prop:role='["bm-cards"]'></anvil-component>
-    </div></div></section>
-
-    <section class="lp-section"><div class="ui-wrap"><div class="lp-wait">
-      <div class="lp-wait-txt"><h2>On a waiting list? Here’s a route for the wait</h2>
-        <p class="muted">Months on a list for therapy or an assessment can feel like standing still. The waiting room gives each week one small job, from a safety plan you can keep on your lock screen to a re-check of your scores, and ends with a work order for the day you’re seen.</p>
-        <div class="ui-row"><a class="ui-btn primary" href="#waiting"><i class="ic ic-calendar"></i>Open the waiting room</a></div></div>
-      <ol class="lp-wait-weeks">
-        <li><b>Start</b><span>Know where the brake is. Write a safety plan.</span></li>
-        <li><b>Week 1</b><span>Baseline mood and anxiety checks. Daily gauges.</span></li>
-        <li><b>Week 2</b><span>Small moves: activity, worry time, slow breathing.</span></li>
-        <li><b>Week 3</b><span>Sleep window, movement, a daily dose of people.</span></li>
-        <li><b>Week 4</b><span>Re-check, work order, questions to ask.</span></li>
-      </ol>
-    </div></div></section>
-
-    <section class="lp-section"><div class="ui-wrap">
-      <div class="lp-head" data-lpc-no="03"><h2>The fine print, in big letters</h2></div>
-      <anvil-component type="RepeatingPanel" name="fine_panel" prop:item_template="Brain_Mechanic.Items.Tile" prop:role='["lp-fine"]'></anvil-component>
-    </div></section>
-
-    <section class="lp-section"><div class="ui-wrap">
-      <div class="lp-head" data-lpc-no="04"><h2>Questions from the waiting room</h2></div>
-      <anvil-component type="RepeatingPanel" name="faq_panel" prop:item_template="Brain_Mechanic.Items.Faq" prop:role='["lp-faq"]'></anvil-component>
-    </div></section>
-
-    <section class="lp-section"><div class="ui-wrap"><div class="lp-band">
-      <div><h2>The chair’s free. Sit down.</h2><p>Start with what’s bothering you most. It takes two minutes.</p></div>
-      <a class="ui-btn lg" href="#diagnose"><i class="ic ic-scan"></i>Start the diagnostic</a>
-    </div></div></section>
-
+    </section>
+    <section class="bmq-lp-sec bmq-rows">
+      <a class="bmq-row" href="#diagnose"><b>Something feels off, and I can’t name it</b></a>
+      <a class="bmq-row" href="#waiting"><b>I’m waiting for care</b></a>
+      <a class="bmq-row" href="#care"><b>I’m worried about someone</b></a>
+    </section>
+    <section class="bmq-lp-sec" id="how"><anvil-component type="RepeatingPanel" name="faq_panel" prop:item_template="Brain_Mechanic.Items.Fold" prop:role='["contents"]'></anvil-component></section>
     <section class="lp-section ytf ytp" id="watch" aria-labelledby="ytp-h">
       <style>
       .ytp .ytp-wrap { max-width: 1120px; margin-inline: auto; }
@@ -106,8 +42,7 @@
       </style>
       <div class="ui-wrap ytp-wrap">
         <div class="ytp-head">
-          <h2 id="ytp-h">Promo &amp; How-to</h2>
-          <p>Understand the app in about a minute.</p>
+          <h2 id="ytp-h">Watch how it works</h2>
         </div>
         <div class="ytp-grid">
           <figure class="ytp-item">
