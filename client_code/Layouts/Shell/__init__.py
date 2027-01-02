@@ -42,7 +42,7 @@ class Shell(ShellTemplate):
             self.dom_nodes[n].setAttribute("lang", "fr" if french else "en")
         self.menu.visible = False
         self.sheet.visible = False
-        state.set_attr(self.brand, "href", "#garage" if me else "#landing")
+        state.set_attr(self.brand, "href", "#landing")  # signed in too: the icon always opens the landing page
         nav = router.nav_for(me)
         self.nav_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon, _ in nav]
         tabs = router.TABS_MEMBER if me else router.TABS_GUEST
